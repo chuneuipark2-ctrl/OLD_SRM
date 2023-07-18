@@ -1,0 +1,2545 @@
+#include    "base.h"
+#include    <stdlib.h>
+
+//#pragma arm section  rwdata = "foo", rodata ="bar"
+
+
+uint32_t    HBcnt;
+uint32_t cnt_timer_2ms;
+uint32_t cnt_timer_10ms;
+uint32_t cnt_timer_50ms;
+uint32_t cnt_timer_200ms;
+
+uint16_t CVOK[8];
+uint16_t CVNO[8];
+
+uint32_t LtHomeStep;     // 승강 원점 확인 동작 step
+uint32_t TrHomeStep; 
+
+uint32_t LtCalibStep;  
+uint32_t TrCalibStep;
+
+int32_t PosCtlType[2];
+uint16_t flg_LUPos;
+uint16_t flg_LDPos;
+uint16_t flg_TPos;
+uint16_t flg_LStn;
+
+uint16_t flg_LUPos2;
+uint16_t flg_LDPos2;
+uint16_t flg_TPos2;
+
+uint16_t flg_FkHome;
+uint16_t flg_ForcedMode;
+uint16_t ForceModeStep;
+
+MCUDI_TypeDef MCU_DI;
+MCUDO_TypeDef MCU_DO;
+
+uint32_t    KeyCmd;
+
+uint16_t    BZcnt;
+uint32_t    flgPDT;		// POSITION DATA TRANSFER
+
+TSDATA_TypeDef    TsData;
+uint32_t    TsRxCnt;
+uint32_t    GcpRxCnt = 0xFFFF;
+uint32_t    GcpCon;
+uint32_t    GcpConCnt;
+
+
+int32_t*    pChk_ModemFlt       = &MENU_10X_List[ITEM_101].Value;       // 광모뎀 에러 사용 유무 (0 = 미사용, 1 = 사용)
+int32_t*    pChk_HnetFlt        = &MENU_10X_List[ITEM_102].Value;       // H-NET 에러 사용 유무 (0 = 미사용, 1 = 사용)
+int32_t*    pChk_DecFlt         = &MENU_10X_List[ITEM_105].Value;       // 감속센서 에러 사용 유무 (0 = 미사용, 1 = 사용)
+int32_t*    pCalibCmd[2]        = {&MENU_10X_List[ITEM_106].Value, &MENU_10X_List[ITEM_107].Value};
+int32_t*    pFkDlyCnt1          = &MENU_10X_List[ITEM_108].Value;
+int32_t*    pFkDlyCnt2          = &MENU_10X_List[ITEM_109].Value;
+
+int32_t*    pcnt_ErrBzOff       = &MENU_10X_List[ITEM_110].Value;       // 에러 발생시 부져 동작 시간
+int32_t*    pflg_REQUEST        = &MENU_10X_List[ITEM_115].Value;       // 추후 메뉴확정후 수정필요
+
+int32_t*    pLift_UpPosMm       = &MENU_10X_List[ITEM_116].Value;
+int32_t*    pLift_DnPosMm       = &MENU_10X_List[ITEM_117].Value;
+int32_t*    pPosDogChk          = &MENU_10X_List[ITEM_119].Value;       // 정위치 도그 확인 사용 유무 (절대위치센서 사용할 경우)
+
+int32_t*    pSwLmt_HP[2]        = {&MENU_20X_List[ITEM_232].Value, &MENU_25X_List[ITEM_282].Value};
+int32_t*    pSwLmt_OP[2]        = {&MENU_20X_List[ITEM_233].Value, &MENU_25X_List[ITEM_283].Value};
+int32_t*    pPosiTolerance[2]   = {&MENU_20X_List[ITEM_234].Value, &MENU_25X_List[ITEM_284].Value};
+int32_t*    pPosiOffset[2]      = {&MENU_20X_List[ITEM_243].Value, &MENU_25X_List[ITEM_293].Value};
+int32_t*    pCreepSpd[2]        = {&MENU_20X_List[ITEM_244].Value, &MENU_25X_List[ITEM_294].Value};
+int32_t*    pCreepDec[2]        = {&MENU_20X_List[ITEM_245].Value, &MENU_25X_List[ITEM_295].Value};
+int32_t*    pCreepMm[2]         = {&MENU_20X_List[ITEM_246].Value, &MENU_25X_List[ITEM_296].Value};
+int32_t*    pAddLoadMm[2]       = {&MENU_20X_List[ITEM_247].Value, &MENU_25X_List[ITEM_297].Value};
+int32_t*    pPosiNumMax[2]      = {&MENU_4XX_List[ITEM_400].Value, &MENU_5XX_List[ITEM_500].Value};
+
+int32_t*    pSTN_MAX            = &MENU_60X_List[ITEM_600].Value;
+int32_t*    pINHRACK_MAX        = &MENU_7XX_List[ITEM_700].Value;
+
+int32_t*    pflg_SetupMode      = &MENU_9XX_List[ITEM_903].Value;
+int32_t*    pflg_FkType         = &MENU_9XX_List[ITEM_905].Value;       // FORK TYPE (0 = SINGLE, 1 = TWIN)
+int32_t*    pTsEnb              = &MENU_9XX_List[ITEM_909].Value;       // 터치스크린 ENABLE 버튼 사용 유무
+int32_t*    pMcage              = &MENU_9XX_List[ITEM_910].Value;
+
+int32_t     POSI_MM[2][99 + 1];
+int32_t     PosiNumMin[2] = {1, 1};
+    
+uint32_t    Lift_MaxMm;
+uint32_t    Lift_MinMm;
+uint32_t    Trav_MaxMm;
+uint32_t    Trav_MinMm;
+
+uint32_t    flg_RXCom;
+
+uint32_t    LevNum;
+uint32_t    BayNum;
+
+uint16_t	Fork1Dir = 0;
+uint16_t    Fork2Dir = 0;
+uint16_t    ForkSel = 0;
+uint16_t    FkManCmdStop;
+uint16_t    ForkSpd;
+
+uint32_t    PosChk[2];
+uint32_t    HpChk[2];
+uint32_t    HpChkFk;
+
+uint32_t    flgMailData[2] = {0,0};
+
+//pSTN_TypeDef    pSTN_INFO[18+1];
+STN_TypeDef     STN_INFO[18+1];
+SPD_TypeDef     SpdSet[2][8];
+SPD_TypeDef     SpdData[2];
+
+uint8_t    LtInvHeartbeat = 0xFF;
+uint8_t    TrInvHeartbeat = 0xFF;
+
+uint32_t    ConstVelMinMM[2][2];    // 테스트
+float       ConstVelt1[2][2];
+float       ConstVelt3[2][2];
+float       ConstVels1[2][2];
+float       ConstVels3[2][2];
+
+float       LTJERKTIME = 0.3;
+float       TRJERKTIME = 0.5;
+
+uint32_t    SC_STATE;
+uint32_t    ST_FCLR12;
+
+uint32_t    flgInitPosNum;
+
+Byte_TypeDef     StatLED;
+Byte_TypeDef     ModeDIPSW;
+
+uint32_t    TestNum;   // 내구성 시험 
+
+uint32_t    flg_PosiBackup;
+uint16_t    Old_STMC_DO;
+
+int32_t JScope_LT_POS_M1;
+int32_t JScope_LT_SPD_M1;
+                            
+
+
+int32_t     LTINV_PositionOffset;
+
+#ifdef  __USE_MDX
+int32_t     POS_STATE[2] = {&MDX61B.STATE1[LIFT].part.POSITION, &MDX61B.STATE1[TRAV1].part.POSITION};
+int32_t     POS_CONTROL[2] = {&MDX61B.CONTROL1[LIFT].part.POSITION, &MDX61B.CONTROL1[TRAV1].part.POSITION};
+#else
+int32_t     POS_STATE[2];       // HIMC[LIFT].STATE3.part.POS_M1,   HIMC[TRAV1].STATE3.part.POS_M1
+int32_t     POS_CONTROL[2];     // HIMC[LIFT].CONTROL1.part.POS_M1, HIMC[TRAV1].CONTROL1.part.POS_M1
+#endif
+
+
+volatile  char sram_cnt __attribute__ ((section("EXTSRAM_SEC"))) ;
+
+
+void STN_Create(void)
+{
+    int32_t * ptemp[19];
+    
+    ptemp[1]  = &MENU_61X_List[ITEM_610].Value;
+    ptemp[2]  = &MENU_61Y_List[ITEM_615].Value;
+    ptemp[3]  = &MENU_62X_List[ITEM_620].Value;
+    ptemp[4]  = &MENU_62Y_List[ITEM_625].Value;
+    ptemp[5]  = &MENU_63X_List[ITEM_630].Value;
+    ptemp[6]  = &MENU_63Y_List[ITEM_635].Value;
+    ptemp[7]  = &MENU_64X_List[ITEM_640].Value;
+    ptemp[8]  = &MENU_64Y_List[ITEM_645].Value;
+    ptemp[9]  = &MENU_65X_List[ITEM_650].Value;
+    ptemp[10] = &MENU_65Y_List[ITEM_655].Value;
+    ptemp[11] = &MENU_66X_List[ITEM_660].Value;
+    ptemp[12] = &MENU_66Y_List[ITEM_665].Value;
+    ptemp[13] = &MENU_67X_List[ITEM_670].Value;
+    ptemp[14] = &MENU_67Y_List[ITEM_675].Value;
+    ptemp[15] = &MENU_68X_List[ITEM_680].Value;
+    ptemp[16] = &MENU_68Y_List[ITEM_685].Value;
+    ptemp[17] = &MENU_69X_List[ITEM_690].Value;
+    ptemp[18] = &MENU_69Y_List[ITEM_695].Value;
+    
+    for (uint16_t i = 1 ; i < 19 ; i++)
+    {
+        STN_INFO[i].TYPE      = *(ptemp[i]);
+        STN_INFO[i].ROW       = *(ptemp[i] + 6);
+//#ifdef  POS_SEN_TYPE        
+        STN_INFO[i].LIFT_MM   = *(ptemp[i] + 12);
+        STN_INFO[i].TRAV_MM   = *(ptemp[i] + 18);
+/*
+        #elif   DOG_TYPE
+        if (*(ptemp[i] + 12) == 0)
+            STN_INFO[i].LIFT_MM = 0;
+        else if (*(ptemp[i] + 12) > MENU_4XX_List[ITEM_400].Value)
+            FaultRaise (95, 22);    //FLT95-22
+        else
+            STN_INFO[i].LIFT_MM   = MENU_4XX_List[*(ptemp[i] + 12)].Value;
+        
+        if (*(ptemp[i] + 18) == 0)
+            STN_INFO[i].TRAV_MM = 0;
+        else if (*(ptemp[i] + 18) > MENU_5XX_List[ITEM_500].Value)
+            FaultRaise (95, 23);    //FLT95-23
+        else
+            STN_INFO[i].TRAV_MM   = MENU_5XX_List[*(ptemp[i] + 18)].Value;
+#endif        
+*/
+        STN_INFO[i].INTERLOCK = *(ptemp[i] + 24);
+    }
+}
+
+
+void RACK_Create(void)
+{
+    uint16_t i;
+    uint32_t k = 1;
+    for (i = 1 ; i <= *pPosiNumMax[LIFT] ; i++)             POSI_MM[LIFT][i] = MENU_4XX_List[i].Value;
+    for (i = (*pPosiNumMax[LIFT] + 1) ; i <= 99 ; i++)      POSI_MM[LIFT][i] = 0;
+#ifdef  POS_SEN_TYPE    
+    for (i = 1 ; i <= *pPosiNumMax[TRAV1] ; i++)            POSI_MM[TRAV1][i] = MENU_5XX_List[i].Value;
+    for (i = (*pPosiNumMax[TRAV1] + 1) ; i <= 99 ; i++)     POSI_MM[TRAV1][i] = 0;
+#elif DOG_TYPE
+    for (i = 1 ; i <= *pPosiNumMax[TRAV1] ; i++)
+    {
+        POSI_MM[TRAV1][k++] = MENU_5XX_List[i].Value;
+        for (uint16_t j = 0 ; j < 9 ; j++)
+        {
+            if (i == MENU_60X_List[ITEM_601 + j].Value)
+            {
+                k--;
+                break;
+            }
+        }        
+    }
+    for (i = k ; i < 99 ; i++)   POSI_MM[TRAV1][i] = 0;
+#endif
+    
+    if (!(*pflg_SetupMode))
+    {
+        for (i = 1 ; i < *pPosiNumMax[LIFT] ; i++)
+        {
+            if (POSI_MM[LIFT][i] >= POSI_MM[LIFT][i+1])     FaultRaise (95, 2);     //FLT95-2
+        }
+        for (i = 1 ; i < *pPosiNumMax[TRAV1] ; i++)
+        {
+            if (POSI_MM[TRAV1][i] >= POSI_MM[TRAV1][i+1])     FaultRaise (95, 3);     //FLT95-3
+        }
+    }
+}
+
+
+void mcu_ready_clear(void)
+{
+    *pflg_REQUEST = 0;
+    LCD_SaveSprom(MENU_10X, ITEM_115, *pflg_REQUEST);
+}
+
+
+void mcu_ready_set(void)
+{
+    *pflg_REQUEST = 1;
+    LCD_SaveSprom(MENU_10X, ITEM_115, *pflg_REQUEST); 
+}
+
+
+/*----------------------------------------------------------------------------
+  Timer_2ms()
+ *----------------------------------------------------------------------------*/
+void timer_2ms (void)
+{
+    cnt_timer_2ms++;
+    
+    UpdateBDI();            // BDI(Main Bd Input) 업데이트
+    UpdateSTSDI();          // H-NET Slave Input 업데이트
+    UpdateSTM();            // H-NET Master Data 업데이트 (MDX적용시 수정필요)
+
+#ifndef  __USE_STMC      
+    ForkProc();
+#endif
+    
+    if (*pflg_FkType)   ST_FCLR12 = (ST_FCL1 && ST_FCR1 && ST_FCL2 && ST_FCR2);
+    else                ST_FCLR12 = (ST_FCL1 && ST_FCR1);
+    
+    switch (SC_STATE)
+    {
+        case HOME_MODE :     // 원점확인모드
+#ifdef  DOG_TYPE            
+            _INV_LIFT_MODESEL_ = JOG_MODE;
+            _INV_TRAV1_MODESEL_ = JOG_MODE;
+            HomeOperation ();
+#endif     
+#ifdef  POS_SEN_TYPE  
+            _INV_LIFT_MODESEL_ = AUTO_MODE;
+            _INV_TRAV1_MODESEL_ = AUTO_MODE;        
+            HomeOperation_PosSenType();
+#endif
+            break;
+    }
+
+    
+    // 센서 확인
+    // 항상확인 센서
+    // RTR, RTL
+    // 주행 승강중 확인 센서
+
+    // 포킹 중 확인 무시 센서
+    // GWL, GWR
+
+    // 원점 확인 중 무시 센서
+    // 강제모드
+    
+    if ((SC_STATE != INIT) && (SC_STATE != PRE_MANUAL) && (SC_STATE != FAULT))   // 초기화, 에러 상태가 아닐 경우
+    {
+        if (!RHS2.bit.EMS && GcpCon)                {FaultRaise( 3, 1);}                // 지상반 비상정지     // FLT3-1      
+        
+        if (!flg_ForcedMode)    // 강제모드 일때 미적용 에러
+        {
+            if (ST_RTF1)                            {FaultRaise(10, 1);}                // 로프텐션 에러      // FLT10-1
+            if (ST_RTR1)                            {FaultRaise(10, 2);}                                      // FLT10-2
+#ifdef  __USE_MDX            
+            if (MDX61B.STATE1[LIFT].bit.LS_CW)      {FaultRaise(13, 1);}                                        
+            if (MDX61B.STATE1[LIFT].bit.LS_CCW)     {FaultRaise(13, 2);}                // 승하강 리미트 스위치 같이 사용
+            if (MDX61B.STATE1[TRAV1].bit.LS_CW)     {FaultRaise(14, 1);}
+            if (MDX61B.STATE1[TRAV1].bit.LS_CCW)    {FaultRaise(14, 2);}                // 승하강 리미트 스위치 같이 사용
+#else
+            if (HIMC[LIFT].STATE3.bit.LMT_SW)       {FaultRaise(13, 1);}
+            if (HIMC[TRAV1].STATE3.bit.LMT_SW)      {FaultRaise(14, 1);}
+#endif            
+        }
+
+#ifdef  __USE_MDX        
+        if (MDX61B.CONTROL1[LIFT].bit.START || MDX61B.CONTROL1[TRAV1].bit.START)       // S/C 이동 중 일때 확인
+#else
+        //if (HIMC[LIFT].CONTROL1.bit.START || HIMC[TRAV1].CONTROL1.bit.START)
+        if (_INV_LIFT_STOP_ || _INV_TRAV1_STOP_ || HIMC[LIFT].CONTROL3.bit.FK_STOP || HIMC[TRAV1].CONTROL3.bit.FK_STOP)    // 홈복귀 (JOG모드)에서도 동작하도록 수정
+#endif        
+        {
+            if (ST_GDHFL1)                          {FaultRaise(21, 1);}
+            if (ST_GDHFR1)                          {FaultRaise(21, 2);}
+            if (ST_GDHRL1)                          {FaultRaise(21, 3);}
+            if (ST_GDHRR1)                          {FaultRaise(21, 4);}
+            if (ST_GDHHL1)                          {FaultRaise(21, 5);}
+            if (ST_GDHHR1)                          {FaultRaise(21, 6);}
+            
+            if (*pflg_FkType)
+            {
+                if (ST_GDHFL2)                          {FaultRaise(21, 11);}
+                if (ST_GDHFR2)                          {FaultRaise(21, 12);}
+                if (ST_GDHRL2)                          {FaultRaise(21, 13);}
+                if (ST_GDHRR2)                          {FaultRaise(21, 14);}
+                if (ST_GDHHL2)                          {FaultRaise(21, 15);}
+                if (ST_GDHHR2)                          {FaultRaise(21, 16);}
+            }
+            //if ((!_FK1_MT_TN_) || (!ST_FCLR12))
+            if ((!((SC_STATE == ONLINE) && ((ProcStep == FK_LIFT) || (ProcStep == FK_IN) || (ProcStep == FK_OUT))))                     // Online 상태의 FK-LIFT 아닐 때
+               &&!((SC_STATE == MANUAL) && (FK_STATE != FK_IDLE)))                                  
+            {
+                if (ST_GWL1)                            {FaultRaise(20, 1);}
+                if (ST_GWR1)                            {FaultRaise(20, 2);}
+                
+                
+                if (*pflg_FkType)
+                {
+                    //if (!_FK2_MT_TN_)
+                    {
+                        if (ST_GWL2)                            {FaultRaise(20, 11);}
+                        if (ST_GWR2)                            {FaultRaise(20, 12);}
+                    }
+                }
+            }
+        }
+      
+        ChkDecSensor();     //FLT53,54
+        
+#ifdef  __USE_MDX     
+        if (!MCU_DI.bit.T1FLT)
+#else            
+        if (/*(!MCU_DI.bit.T1FLT)||*/(HIMC[TRAV1].STATE3.bit.ERR))
+#endif            
+        {
+            FaultRaise(46, 1);      // FLT46-1
+        }
+#ifdef __USE_TRAV2
+        if (!MCU_DI.bit.T2FLT)                      {FaultRaise(46, 2);}    // FLT46-2
+#endif        
+
+#ifdef  __USE_MDX        
+        if (!MCU_DI.bit.LFLT)
+#else            
+        if (/*(!MCU_DI.bit.LFLT)||*/(HIMC[LIFT].STATE3.bit.ERR))
+#endif            
+        {
+            FaultRaise(47, 1);      // FLT47-1
+        }
+
+#ifdef  __USE_STMC        
+        if (!STMC_DI.bit.FK1_ALM)                   {FaultRaise(48, 1);}    // FLT48-1
+        if (!STMC_DI.bit.FK2_ALM)                   {FaultRaise(49, 1);}    // FLT49-1
+        
+        //if (Fk1LPC == 0 && (!ST_FCL1 || !ST_FCR1))  {FaultRaise(52, 1);}        // 위치 이동 필요
+        //if (Fk2LPC == 0 && (!ST_FCL2 || !ST_FCR2))  {FaultRaise(52, 2);}        // 위치 이동 필요
+#endif
+        if (ChkHnetFlt())   FaultRaise (88, 1);         // FLT88-1  
+        
+        
+        if (MCU_DI.bit.KEY_AUTO && !MCU_DI.bit.KEY_INSP)    // 자동
+        {
+            if (*pChk_ModemFlt)
+            {
+                if (!MCU_DI.bit.MD_ARM)                 {FaultRaise(96, 1);}        //-> 200ms로 이동      //FLT96
+                // 소프트웨어 광모뎀 이상 추가
+            }
+        }
+        
+        if (MCU_DI.bit.TS_EST)  FaultRaise (98, 1);     // FLT98-1
+            
+        if (*pMcage)
+        {
+            if (!MCU_DI.bit.M_EST)           {FaultRaise(98, 3);}    // FLT98-3
+        }
+    }
+    
+    // J-Scope 용 변수 업데이트
+    JScope_LT_POS_M1 = HIMC[LIFT].STATE3.part.POS_M1;
+    JScope_LT_SPD_M1 = HIMC[LIFT].STATE3.part.SPD_M1;
+}
+
+/*----------------------------------------------------------------------------
+  timer_10ms()
+ *----------------------------------------------------------------------------*/
+void timer_10ms (void)
+{
+    cnt_timer_10ms++;
+    
+    //CanopenTest();      // CANopen  테스트용 함수
+#ifdef  __USE_MDX
+    if (!flg_InvParaChg)    UpdateInvControl(); // SEW 인버터 지령 정보 업데이트
+#endif    
+    
+#ifdef  __USE_STMC    
+    Mky44Proc();                                // STMC 
+#endif    
+    
+    UpdateBDO();                                // BDO (Main Bd Output) 업데이트
+    UpdateSTSDO();                              // ST통신 Slave Output 업데이트
+    Update8BITInterlock();                      // 8bit 인터록센서 정보 업데이트
+
+    switch (SC_STATE)
+    {
+        case INIT :    // 초기화
+            break;
+        
+        case PRE_MANUAL :    // 원점 확인 전
+            break;
+        
+        case MANUAL :    // 수동
+            break;
+        
+        case ONLINE :    // 자동
+            if (flg_RXCom)
+            {
+                uint16_t InhRackErrCode = CommandExecute();
+                
+                if (InhRackErrCode) // 금지랙 발생 확인
+                {
+                    FaultRaise (66, InhRackErrCode);
+                    RxInstructionClear(FK1 | FK2);
+                }
+                flg_RXCom = 0;
+            }
+            AutoProc();
+            break;
+        
+        case FAULT :    // 이상   
+            break;
+        
+        case HOME_MODE :     // 원점확인모드
+            break;
+        
+        case SETUP_MODE :     // 주행, 승강 SET-UP 모드
+            break;
+        
+    } 
+}
+
+/*----------------------------------------------------------------------------
+  Timer_50ms()
+ *----------------------------------------------------------------------------*/
+void timer_50ms (void)
+{
+    cnt_timer_50ms++;
+    
+    UpdateHHT();  
+    eMBPoll();                  // TOUCH SCREEN 데이터 업데이트
+    
+    if (!((SC_STATE == INIT) || (SC_STATE == SETUP_MODE)))
+    {
+        UpdatePosNum();             // 현위치 NUM 업데이트
+    }
+    
+    switch (SC_STATE)
+    {
+        case INIT :    // 초기화
+            break;
+        
+        case PRE_MANUAL :    // 원점 확인 전
+            
+#ifdef  __USE_STMC            
+            if ((TsData.TsFuncKey.bit.GOHOME) && (FkHomeStep == 0))
+            {
+                FkHomeStep = 1;
+                FK_STATE = FK_HOME;
+            }
+            
+#endif            
+            TsData.STAT1.bit.OnLine = 0;
+            TsData.STAT1.bit.RdyOnline = 0;
+            break;
+        
+        case MANUAL :    // 수동
+            TsData.STAT1.bit.OnLine = 0;
+            
+            _INV_LIFT_MODESEL_ = AUTO_MODE;                       // MDX : 자동모드, HIMC : 위치제어모드
+            _INV_TRAV1_MODESEL_ = AUTO_MODE;                      // MDX : 자동모드, HIMC : 위치제어모드
+            
+            ManualHandler();            // 수동조작버튼 정보처리
+            LtManualOperation();        // 승강 수동 동작
+            TrManualOperation();        // 주행 수동 동작    
+            //LtManualOperation2();       // 승강, 주행 원점 확인전 수동동작 (임시)
+            //TrManualOperation2();       // 승강, 주행 원점 확인전 수동동작 (임시)
+            FkManualOperation();        // 포크 수동 동작
+        
+            if ((TsData.TsCmd.bit.FORCED != flg_ForcedMode) || ForceModeStep)  ForcedMode(TsData.TsCmd.bit.FORCED);   // 강제모드 설정
+        
+#ifdef  __USE_STMC 
+            // 포크 원점 확인 동작
+            if ((TsData.TsFuncKey.bit.GOHOME) && (FkHomeStep == 0))
+            {
+                SC_STATE = PRE_MANUAL;
+                FkHomeStep = 1;
+                FK_STATE = FK_HOME;
+            }
+#endif
+
+            break;
+        
+        case PRE_ONLINE :     // Pre_Online
+            ChkHomeCmd();
+            HpChk[LIFT] = 1;    // 절대위치센서
+            HpChk[TRAV1] = 1;
+        
+            if (HpChk[LIFT] && HpChk[TRAV1] && HpChkFk) TsData.STAT1.bit.RdyOnline = 1;
+        
+            if (ST_FCLR12 && (TsData.STAT1.bit.RdyOnline) && ((TsData.TsFuncKey.bit.START && (MCU_DI.bit.TS_ENB || !(*pTsEnb))) || RDC.bit.START))
+            //if ((SC_STATE == PRE_ONLINE) && ST_FCLR12 && (TsData.STAT1.bit.HP) && ((TsData.TsFuncKey.bit.START && (MCU_DI.bit.TS_ENB || !(*pTsEnb))) || RDC.bit.START))
+            {
+                RDC.bit.START = 0;
+                if (flg_ForcedMode) ForcedMode(0);      // 강제모드 해제
+                //if (ChkPosiDataChksum())                    // 승강/주행 정위치 데이터 체크썸 확인
+                {
+                    _INV_LIFT_MODESEL_ = AUTO_MODE;                       // MDX : 자동모드, HIMC : 위치제어모드
+                    _INV_TRAV1_MODESEL_ = AUTO_MODE;                      // MDX : 자동모드, HIMC : 위치제어모드
+                    SC_STATE = ONLINE;
+                }
+            }   
+            break;
+        
+        case ONLINE :     // Online
+            TsData.STAT1.bit.OnLine = 1;
+            if ((_INV_LIFT_START_ == 0) && (_INV_TRAV1_START_ == 0))
+            {
+                ChkHomeCmd();
+            }
+            break;
+        
+        case FAULT :    // 이상
+            TsData.STAT1.bit.OnLine = 0;
+            if ((TsData.TsCmd.bit.FORCED != flg_ForcedMode) || ForceModeStep)  ForcedMode(TsData.TsCmd.bit.FORCED);   // 강제모드 설정
+            break;
+        
+        case HOME_MODE :     // 원점확인 모드
+            if (TsData.TsFuncKey.bit.RESET || RHS2.bit.RESET || RDC.bit.RESET)
+            {
+#ifdef  DOG_TYPE                
+                LtHomeStep = 0;
+                _INV_LIFT_JOGN_ = 0;
+                _INV_LIFT_STOP_ = 0;
+                TrHomeStep = 0;
+                _INV_TRAV1_JOGN_ = 0;
+                _INV_TRAV1_STOP_ = 0;
+#endif
+#ifdef  POS_SEN_TYPE
+                LtHomeStep = 0;
+                SpdData[LIFT].SPEED = 0; 
+                _INV_LIFT_START_ = 0;
+                _INV_LIFT_STOP_ = 0;
+                TrHomeStep = 0;
+                SpdData[TRAV1].SPEED = 0; 
+                _INV_TRAV1_START_ = 0;
+                _INV_TRAV1_STOP_ = 0;
+#endif                
+            }
+            
+            if ((LtHomeStep == 0) && (TrHomeStep == 0))
+            {
+                HIMC[LIFT].CONTROL1.bit.HOME = 0;
+                HIMC[TRAV1].CONTROL1.bit.HOME = 0;
+                SC_STATE = INIT;
+            }
+            break;
+        
+        case SETUP_MODE :     // SET-UP 모드        
+            _INV_LIFT_MODESEL_ = JOG_MODE;
+            _INV_TRAV1_MODESEL_ = JOG_MODE;
+            ManualHandler();                // 수동조작버튼 정보처리
+            ManualOperation_SetupMode();
+            FkManualOperation();            // 포크 수동 동작
+            ChkHomeCmd();
+            if (*pCalibCmd[LIFT] || *pCalibCmd[TRAV1])
+            {
+                SC_STATE = CALIBRATION;
+                LtCalibStep = 0;
+                TrCalibStep = 0;
+            }
+            /*
+            if (*pCalibCmd[LIFT] == 2)
+            {
+                TxMailPosiData(LIFT);
+                *pCalibCmd[LIFT] = 0;
+            }
+            if (*pCalibCmd[TRAV1] == 2)
+            {
+                TxMailPosiData(TRAV1);
+                *pCalibCmd[TRAV1] = 0;
+            }
+            */
+            
+            switch (flgPDT)
+            {
+                case    1 :
+                    TxMailPosiData(LIFT);
+                    flgPDT = 0;
+                    break;
+                
+                case    2 :     // MCU <- LT INV
+                    if (RxMailPosiData(LIFT))
+                        flgPDT = 0;
+                    break;
+                    
+                case    3 :
+                    TxMailPosiData(TRAV1);
+                    flgPDT = 0;
+                    break;
+                
+                case    4 :     // MCU <- TR INV
+                    if (RxMailPosiData(TRAV1))
+                        flgPDT = 0;
+                    break;
+                    
+                default :
+                    flgPDT = 0;
+                    break;
+            }
+            break;
+        
+        case CALIBRATION :
+            if (*pCalibCmd[LIFT])
+            {
+                switch (LtCalibStep)
+                {
+                    case    0 :
+                        if ((HIMC[LIFT].STATE1.part.INV_STATE & 0x00FF) != 0x0003)
+                        {
+                            HIMC[LIFT].CONTROL1.bit.MT_SEL = 1;
+                            _INV_LIFT_MODESEL_ = CALIB_MODE;
+                            LtCalibStep = 1;
+                        }
+
+                        break;
+                        
+                    case    1 :
+                        if (HIMC[LIFT].STATE1.part.INV_STATE == 0x0903)     // Calibration 완료
+                        {
+                            LtCalibStep = 2;
+                        }
+                        break;
+                        
+                    case    2 :
+                        if (RxMailPosiData(LIFT))
+                        {
+                            LtCalibStep = 0;
+                            *pCalibCmd[LIFT] = 0;
+                            HpChk[LIFT] = 0;
+                            LtHomeStep = 1;
+                            SC_STATE = HOME_MODE;
+                        }
+                        break;
+                }
+            }
+            
+            if (*pCalibCmd[TRAV1])
+            {
+                switch (TrCalibStep)
+                {
+                    case    0 :
+                        if ((HIMC[TRAV1].STATE1.part.INV_STATE & 0x00FF) != 0x0003)
+                        {
+                            HIMC[TRAV1].CONTROL1.bit.MT_SEL = 1;
+                            _INV_TRAV1_MODESEL_ = CALIB_MODE;
+                            TrCalibStep = 1;
+                        }
+
+                        break;
+                        
+                    case    1 :
+                        if (HIMC[TRAV1].STATE1.part.INV_STATE == 0x0903)     // Calibration 완료
+                        {
+                            TrCalibStep = 2;
+                        }
+                        break;
+                        
+                    case    2 :
+                        if (RxMailPosiData(TRAV1))
+                        {
+                            TrCalibStep = 0;
+                            *pCalibCmd[TRAV1] = 0;
+                            HpChk[TRAV1] = 0;
+                            TrHomeStep = 1;
+                            SC_STATE = HOME_MODE;
+                        }
+                        break;
+                }
+                
+            }
+            if (TsData.TsFuncKey.bit.RESET || RHS2.bit.RESET || RDC.bit.RESET)
+            {
+                _INV_LIFT_MODESEL_ = JOG_MODE;
+                _INV_LIFT_STOP_ = 0;
+                _INV_LIFT_RPDSTOP_ = 0;
+                _INV_LIFT_START_ = 0;
+                *pCalibCmd[LIFT] = 0;
+                //LCD_SaveSprom(MENU_10X, ITEM_106, *pCalibCmd[LIFT]);
+                
+                _INV_TRAV1_MODESEL_ = JOG_MODE;
+                _INV_TRAV1_STOP_ = 0;
+                _INV_TRAV1_RPDSTOP_ = 0;
+                _INV_TRAV1_START_ = 0;
+                *pCalibCmd[TRAV1] = 0;
+                //LCD_SaveSprom(MENU_10X, ITEM_107, *pCalibCmd[TRAV1]);
+                
+                SC_STATE = SETUP_MODE;
+            }            
+            break;
+    }
+
+    UpdateLP();     // LAMP, BUZZER 업데이트
+    
+    
+    // Function Button 관련 //
+    if (TsData.TsFuncKey.bit.RESET || RHS2.bit.RESET || RDC.bit.RESET || FltRstStep) FaultReset();     // RESET 동작
+    // GoHOME  동작
+    // START 동작
+       
+    if (TsData.STAT1.bit.OnLine)
+    {
+        TsData.STAT3.bit.SCSauto = RHS1.bit.SautoSel;
+        TsData.STAT3.bit.SCOnLine = RHS1.bit.OnLineSel;
+    }
+    else
+    {
+        TsData.STAT3.bit.SCSauto = 0;
+        TsData.STAT3.bit.SCOnLine = 0;  
+    }
+    TsData.STAT3.bit.SCManu = RHS1.bit.ManuSel;
+    
+#ifdef __USE_STMC
+    // STMC Bd. DIO update
+    if (!flg_ResetLPC_PPC)   STMC_DI.all = UpdateSTMC_DI();     //BIT0-3 FK1, BIT4-7 : FK2
+    UpdateSTMC_DO(STMC_DO.all);                                 //BIT0-3 FK1, BIT4-7 : FK2
+    UpdateSTMC_LPC();
+#endif
+}
+
+/*----------------------------------------------------------------------------
+  timer_200ms()
+ *----------------------------------------------------------------------------*/
+void timer_200ms (void)
+{
+	cnt_timer_200ms++;
+    
+        // 터치스크린 연결해제시
+#ifndef __BD_TEST_
+    if (TsRxCnt++ >= 10) 
+    {
+        TsData.TsCmd.all = 0;
+        TsRxCnt = 10;
+    }
+#endif
+    
+    ST1L.data8[0]++;        // MCU H-NET HEARTBEAT
+        
+    UpdateGcpCon();         // 지상반 통신 연결 상태 확인
+    UpdateStopPos();        // 승강/ 주행 정위치 상태 업데이트
+    UpdateTsdata();         // 터치, 지상반 통신 데이터 업데이트
+    UpdateRequest();        // Request 신호 업데이트
+    
+    ChkMailInvRqst();       // 인버터 메일 요청 확인
+    
+    USBH_Process(&USB_OTG_Core, &USB_Host);
+    
+    if (SC_STATE != HOME_MODE)
+    {
+        if (POS_STATE[LIFT] == 0)   PosChk[LIFT] = 0;
+        if (POS_STATE[TRAV1] == 0)  PosChk[TRAV1] = 0;
+    }
+    
+    // 강제 위치 확인
+    if (ModeDIPSW.bit.D07)
+    {
+        PosChk[LIFT] = 1;
+        PosChk[TRAV1] = 1;
+    }
+        
+    if (PosChk[LIFT])    _LT_POSI_BACKUP_ =  POS_STATE[LIFT];
+    if (PosChk[TRAV1])    _TR_POSI_BACKUP_ =  POS_STATE[TRAV1];
+      
+    if (HpChk[LIFT] && HpChk[TRAV1] && HpChkFk) TsData.STAT1.bit.HP = 1;
+    else                                        TsData.STAT1.bit.HP = 0;
+     
+    switch (SC_STATE)
+    {
+        case INIT :    // 초기화
+            UpdateSensorMask();
+        
+            if (!(*pflg_SetupMode))
+            {
+                if ((HIMC[LIFT].STATE3.part.POS_M1 == 0) || (HIMC[TRAV1].STATE3.part.POS_M1 == 0))    break;
+            }
+            
+#ifdef  __USE_MDX        
+            if (MDX61B.STATE1[LIFT].part.STATE != 0 && MDX61B.STATE1[TRAV1].part.STATE != 0 && !flg_FAULT)
+#else
+            if (HIMC[LIFT].STATE3.bit.INV_RD && HIMC[TRAV1].STATE3.bit.INV_RD && !flg_FAULT)
+#endif                
+            {
+                HIMC[LIFT].CONTROL1.bit.RESET = 0;
+                HIMC[TRAV1].CONTROL1.bit.RESET = 0;
+                if (ChkHnetMfr())
+                {
+                    FaultRaise (88, 2);     // FLT88-2
+                    break;
+                }
+
+                if (!flgMailData[LIFT] || !flgMailData[TRAV1])    break;    // H-NET MAIL DATA 확인
+
+#ifdef  __USE_MDX                
+                // 인버터 데이터 불러오기
+                LTINV_PositionOffset = InvParameterReadAccess(POS_OFFSET, ID_INV1, READ_PARA_4BYTE);   // LT INV PostionOffset
+                if (LTINV_PositionOffset != MENU_20X_List[ITEM_226].Value)
+                {
+                    FaultRaise(47, 3);  // 에러번호 임시
+                    break;
+                }
+                
+                MENU_20X_List[ITEM_217].Value = InvParameterReadAccess(SW_LIMIT_CCW, ID_INV1, READ_PARA_4BYTE);
+                LCD_SaveSprom(MENU_20X, ITEM_217, MENU_20X_List[ITEM_217].Value); 
+                
+                MENU_20X_List[ITEM_218].Value = InvParameterReadAccess(SW_LIMIT_CW, ID_INV1, READ_PARA_4BYTE);
+                LCD_SaveSprom(MENU_20X, ITEM_218, MENU_20X_List[ITEM_218].Value);
+                
+                MENU_25X_List[ITEM_267].Value = InvParameterReadAccess(SW_LIMIT_CCW, ID_INV2, READ_PARA_4BYTE);
+                LCD_SaveSprom(MENU_20X, ITEM_217, MENU_25X_List[ITEM_267].Value); 
+                
+                MENU_25X_List[ITEM_268].Value = InvParameterReadAccess(SW_LIMIT_CW, ID_INV2, READ_PARA_4BYTE);
+                LCD_SaveSprom(MENU_20X, ITEM_218, MENU_25X_List[ITEM_268].Value);
+#endif                
+
+                HIMC[LIFT].CONTROL1.bit.CON_INHB = 1;
+                HIMC[TRAV1].CONTROL1.bit.CON_INHB = 1;
+                MCU_DO.bit.LIHB = 1;    MCU_DO.bit.LEN = 1;
+                MCU_DO.bit.T1IHB = 1;   MCU_DO.bit.T1EN = 1;
+                MCU_DO.bit.T2IHB = 1;   MCU_DO.bit.T2EN = 1;
+
+                if (((_LT_POSI_BACKUP_ + 100 >= POS_STATE[LIFT]) && ((int32_t)_LT_POSI_BACKUP_ - 100) <= POS_STATE[LIFT]) && POS_STATE[LIFT] != 0)      PosChk[LIFT] = 1;       //LtHpChk = 1;
+                if (((_TR_POSI_BACKUP_ + 100 >= POS_STATE[TRAV1]) && ((int32_t)_TR_POSI_BACKUP_ - 100) <= POS_STATE[TRAV1]) && POS_STATE[TRAV1] != 0)   PosChk[TRAV1] = 1;      //TrHpChk = 1;
+
+                init_PosNum();
+                mcu_ready_clear();
+
+                _INV_LIFT_RPDSTOP_ = 1;
+                _INV_TRAV1_RPDSTOP_ = 1;
+                HIMC[LIFT].CONTROL3.bit.FK_RPD_STOP = 1;
+                HIMC[TRAV1].CONTROL3.bit.FK_RPD_STOP = 1;
+                
+                // 정위치 정보 검증
+                if (*pflg_SetupMode)    SC_STATE = SETUP_MODE;
+                else                    SC_STATE = PRE_MANUAL;
+                
+            }
+    
+            break;
+        
+        case PRE_MANUAL :    // 원점 확인 전
+
+
+#ifdef  POS_SEN_TYPE
+            PosChk[LIFT] = 1;
+            PosChk[TRAV1] = 1;
+#endif        
+            _INV_LIFT_STOP_ = 0;
+            _INV_TRAV1_STOP_ = 0;
+            _INV_LIFT_START_ = 0;
+            _INV_TRAV1_START_ = 0;
+                                    
+            SpdData[LIFT] = SpdSet[LIFT][SS_MA_M];   
+            SpdData[TRAV1] = SpdSet[TRAV1][SS_MA_M];
+            
+            //if (ST_FCLR12 && (FkHomeStep == 0))    // Reset 후 포크 중앙 상태면 수동상태로 이동
+            //if (TsData.STAT1.bit.HP)    // 크레인 원점 확인
+            {
+                //TsData.STAT1.bit.HP = 1;        // 홈복귀 완료
+                SC_STATE = MANUAL;
+            }
+            break;
+        
+        case MANUAL :    // 수동
+            if (*pflg_REQUEST)
+            {
+                mcu_ready_clear();
+            }
+            MCU_DO.bit.LP_BZ = 0;   // 자동 구동 시작후 바로 수동전환시 부저 계속 울릴 경우 방지
+        
+            break;
+        
+        case PRE_ONLINE :
+            break;
+        
+        case ONLINE :    // 자동
+            if ((ProcStep != 0) && (BZcnt!=0))
+            {
+                MCU_DO.bit.LP_BZ = 1;
+                BZcnt--;
+            }
+            else
+            {
+                MCU_DO.bit.LP_BZ = 0;
+                if (ProcStep == 0) BZcnt = 20;
+            }
+            
+            
+            
+            break;
+        
+        case FAULT :    // 이상
+            //TsData.STAT1.bit.HP = 0;
+            break;
+        
+        case HOME_MODE :     // 테스트 모드
+
+            break;
+        
+        case SETUP_MODE :     // 주행, 승강 SET-UP 모드
+            if (!(*pflg_SetupMode))  SC_STATE = INIT;
+            break;
+        
+    }
+    
+    WD_TOGGLE();    // MCU BD WD 점멸
+    
+    if (flg_FAULT)  ERR_ON();       // ERR LED 업데이트
+    else            ERR_OFF();
+    
+    if (!flg_PosiBackup)
+    {
+#ifdef  __USE_STMC                
+        if (ST_FCLR12 && (Fk1LPC == 0) && (Fk2LPC == 0))    HpChkFk = 1;    //TsData.STAT1.bit.HP = 1; 
+#else
+        HpChkFk = 1;
+#endif
+    }    
+    
+    ChkMailData();
+
+    UpdataFnddata();    
+   
+    ModeDIPSW.all = IOE16_I2C_ReadDeviceRegister((IOE_DIPSW_ADDR << 1), 0);     // DIP S/W 입력 업데이트
+    IOE16_I2C_WriteDeviceRegister((IOE_FND_ADDR << 1), 1, FndOut());            // FND 출력 업데이트
+    
+    
+    if (SC_STATE != INIT)   // 승강/주행 인버터 통신 상태 모니터링 (HEARTBEAT 확인)
+    {
+        if (HIMC[LIFT].STATE2.bit.INV_HEARTBEAT == LtInvHeartbeat)      FaultRaise (95, 10);     //FLT95-10
+        if (HIMC[TRAV1].STATE2.bit.INV_HEARTBEAT == TrInvHeartbeat)     FaultRaise (95, 11);     //FLT95-11
+        LtInvHeartbeat = HIMC[LIFT].STATE2.bit.INV_HEARTBEAT;
+        TrInvHeartbeat = HIMC[TRAV1].STATE2.bit.INV_HEARTBEAT;
+    }
+
+    // 승강/주행 인버터 INH, EN 신호를 MAIN BD의 딥스위치로 ON/OFF
+    if (ModeDIPSW.bit.D06)
+    {
+        if (ModeDIPSW.bit.D07)
+        {
+            MCU_DO.bit.LIHB = 0;    MCU_DO.bit.LEN = 0;
+            MCU_DO.bit.T1IHB = 0;   MCU_DO.bit.T1EN = 0;
+            MCU_DO.bit.T2IHB = 0;   MCU_DO.bit.T2EN = 0; 
+        }
+        else
+        {
+            MCU_DO.bit.LIHB = 1;    MCU_DO.bit.LEN = 1;
+            MCU_DO.bit.T1IHB = 1;   MCU_DO.bit.T1EN = 1;
+            MCU_DO.bit.T2IHB = 1;   MCU_DO.bit.T2EN = 1;
+        }
+    }
+
+   
+    if (MCU_DI.bit.KEY_AUTO && !MCU_DI.bit.KEY_INSP)    // 자동
+    {
+        TsData.STAT3.bit.Auto_mode = 1;
+        if (!RHS1.bit.ManuSel)      // 지상반 KEY MANU 아닐 경우
+        {
+            //TsData.STAT3.bit.Auto_mode = 1;
+            //if ((SC_STATE == MANUAL) && (TsData.STAT1.bit.HP))    // 크레인 원점 확인
+            if (SC_STATE == MANUAL)                                 // 크레인 원점 확인은  Pre_Online -> Online일때 확인
+            {
+                SC_STATE = PRE_ONLINE;      // Pre_Online
+                RDC.bit.START = 0;          // Key 자동으로 전환 후 바로 Online으로 전환되는것 방지
+            }
+        }
+        else                        // 지상반 KEY MANU 일 경우
+        {
+            //TsData.STAT3.bit.Auto_mode = 0;
+            if (SC_STATE & (ONLINE | PRE_ONLINE))
+            {
+                SC_STATE = PRE_MANUAL;		// PRE_MANUAL ??
+            }
+        }
+    }
+    else if (!MCU_DI.bit.KEY_AUTO && MCU_DI.bit.KEY_INSP)    // 수동
+    {
+        TsData.STAT3.bit.Auto_mode = 0;
+        if (SC_STATE & (ONLINE | PRE_ONLINE | HOME_MODE))
+        {
+            SC_STATE = PRE_MANUAL;
+        }
+    }
+    else
+    {
+        TsData.STAT3.bit.Auto_mode = 0;
+        if (SC_STATE & (ONLINE | PRE_ONLINE))
+        {
+            SC_STATE = PRE_MANUAL;		// PRE_MANUAL ??
+        }
+    }
+    
+    
+    // 내구성 시험 명령
+    
+    if (*pflg_REQUEST && DurabilityTest)
+    {
+        RxInstruction[0] = TestInstruction[TestNum][0];
+        RxInstruction[1] = TestInstruction[TestNum][1];
+        RxInstruction[2] = TestInstruction[TestNum][2];
+        RxInstruction[3] = TestInstruction[TestNum++][3];
+        CommandExecute();
+        
+        if (TestNum == MAX_TEST_NUM)
+        {
+            TestNum = 0;
+            DurabilityTest--;
+        }
+    }
+}
+
+
+void init_PosNum (void)
+{
+    uint32_t    i;
+    uint32_t    tempLevNum;
+    uint32_t    tempBayNum;
+    
+    // 승강 위치 확인
+    if (POS_STATE[LIFT] <= ((POSI_MM[LIFT][PosiNumMin[LIFT]] + POSI_MM[LIFT][PosiNumMin[LIFT] + 1]) >> 1))
+    {
+        tempLevNum = PosiNumMin[LIFT];
+    }
+    else if (POS_STATE[LIFT] > ((POSI_MM[LIFT][*pPosiNumMax[LIFT]-1] + POSI_MM[LIFT][*pPosiNumMax[LIFT]]) >> 1))
+    {
+        tempLevNum = *pPosiNumMax[LIFT];
+    }
+    else    // LEV 2 ~ LEV (마지막 -1)
+    {            
+        for (i = PosiNumMin[LIFT] + 1; i < *pPosiNumMax[LIFT] ; i++)
+        {
+            if ((POS_STATE[LIFT] > ((POSI_MM[LIFT][i] + POSI_MM[LIFT][i-1]) >> 1))
+                && (POS_STATE[LIFT] <= ((POSI_MM[LIFT][i+1] + POSI_MM[LIFT][i]) >> 1)))
+            {
+                tempLevNum = i ;
+            }
+        }
+    }
+    
+    // 주행 위치 확인
+    if (POS_STATE[TRAV1] <= ((POSI_MM[TRAV1][PosiNumMin[TRAV1]] + POSI_MM[TRAV1][PosiNumMin[TRAV1] + 1]) >> 1))
+    {
+        tempBayNum = PosiNumMin[TRAV1];
+    }
+    else if (POS_STATE[TRAV1] > ((POSI_MM[TRAV1][*pPosiNumMax[TRAV1]-1] + POSI_MM[TRAV1][*pPosiNumMax[TRAV1]]) >> 1))
+    {
+        tempBayNum = *pPosiNumMax[TRAV1];
+    }
+    else    // LEV 2 ~ LEV (마지막 -1)
+    {            
+        for (i = PosiNumMin[TRAV1] + 1 ; i < *pPosiNumMax[TRAV1] ; i++)
+        {
+            if ((POS_STATE[TRAV1] > ((POSI_MM[TRAV1][i] + POSI_MM[TRAV1][i-1]) >> 1))
+                && (POS_STATE[TRAV1] <= ((POSI_MM[TRAV1][i+1] + POSI_MM[TRAV1][i]) >> 1)))
+            {
+                tempBayNum = i ;
+            }
+        }
+    }
+    
+    LevNum = tempLevNum;
+    BayNum = tempBayNum;
+    
+    // 승강, 주행  End/Home 위치의 MM 확인
+    Lift_MaxMm = POSI_MM[LIFT][*pPosiNumMax[LIFT]];
+    Lift_MinMm = POSI_MM[LIFT][PosiNumMin[LIFT]];
+    Trav_MaxMm = POSI_MM[TRAV1][*pPosiNumMax[TRAV1]];
+    Trav_MinMm = POSI_MM[TRAV1][PosiNumMin[TRAV1]];
+    
+    for (i = 1 ; i < *pSTN_MAX ; i++)
+    {
+        if (Lift_MaxMm < STN_INFO[i].LIFT_MM)    Lift_MaxMm = STN_INFO[i].LIFT_MM;
+        if (Lift_MinMm > STN_INFO[i].LIFT_MM)    Lift_MinMm = STN_INFO[i].LIFT_MM;
+        if (Trav_MaxMm < STN_INFO[i].TRAV_MM)    Trav_MaxMm = STN_INFO[i].TRAV_MM;
+        if (Trav_MinMm > STN_INFO[i].TRAV_MM)    Trav_MinMm = STN_INFO[i].TRAV_MM;
+    }
+
+    if ((*pSwLmt_HP[LIFT] != 0) && (Lift_MinMm < *pSwLmt_HP[LIFT])) FaultRaise(99, 3);  // FLT99-3
+    if ((*pSwLmt_OP[LIFT] != 0) && (Lift_MaxMm > *pSwLmt_OP[LIFT])) FaultRaise(99, 4);  // FLT99-4
+    if ((*pSwLmt_HP[TRAV1] != 0) && (Trav_MinMm < *pSwLmt_HP[TRAV1])) FaultRaise(99, 13);  // FLT99-13
+    if ((*pSwLmt_OP[TRAV1] != 0) && (Trav_MaxMm > *pSwLmt_OP[TRAV1])) FaultRaise(99, 14);  // FLT99-14
+
+    MENU_20X_List[ITEM_236].Value = (int32_t) Lift_MinMm + *pLift_DnPosMm;                   // LT MIN MM
+    MENU_20X_List[ITEM_237].Value = (int32_t) Lift_MaxMm + *pLift_UpPosMm;                   // LT MAX MM
+    MENU_20X_List[ITEM_238].Value = (int32_t) MENU_20X_List[ITEM_237].Value - MENU_20X_List[ITEM_236].Value;    // LT TOTAL MM
+    MENU_25X_List[ITEM_286].Value = (int32_t) Trav_MinMm;                   // TR HOME MM
+    MENU_25X_List[ITEM_287].Value = (int32_t) Trav_MaxMm;                   // TR END MM
+    MENU_25X_List[ITEM_288].Value = (int32_t) (Trav_MaxMm - Trav_MinMm);    // TR TOTAL MM
+    
+    POS_CONTROL[LIFT] = Lift_MinMm + *pLift_DnPosMm;
+    POS_CONTROL[TRAV1] = Trav_MinMm;
+    
+    flgInitPosNum = 1;
+}
+
+
+void UpdateStopPos (void)
+{
+    uint16_t    i;
+    uint16_t    temp = 0x0000;
+    
+    flg_LStn = 0;
+    
+    // 승강 정위치 확인
+    if (((POSI_MM[LIFT][LevNum] + *pLift_UpPosMm + *pPosiTolerance[LIFT]) >= POS_STATE[LIFT])
+     && ((POSI_MM[LIFT][LevNum] + *pLift_UpPosMm - *pPosiTolerance[LIFT]) <= POS_STATE[LIFT]))
+    {
+        temp = 0x0004;
+    }
+    else if (((POSI_MM[LIFT][LevNum] + *pLift_DnPosMm + *pPosiTolerance[LIFT]) >= POS_STATE[LIFT])
+          && ((POSI_MM[LIFT][LevNum] + *pLift_DnPosMm - *pPosiTolerance[LIFT]) <= POS_STATE[LIFT]))
+    {   
+        temp = 0x0002;
+    }
+    else
+    {
+        for (i = 1 ; i <= *pSTN_MAX ; i++)
+        {
+            if (((STN_INFO[i].LIFT_MM + *pLift_UpPosMm + *pPosiTolerance[LIFT]) >= POS_STATE[LIFT])
+             && ((STN_INFO[i].LIFT_MM + *pLift_UpPosMm - *pPosiTolerance[LIFT]) <= POS_STATE[LIFT]))
+            {
+                temp = 0x0004;
+                flg_LStn = i;
+                break;
+            }
+            else if (((STN_INFO[i].LIFT_MM + *pLift_DnPosMm + *pPosiTolerance[LIFT]) >= POS_STATE[LIFT])
+                  && ((STN_INFO[i].LIFT_MM + *pLift_DnPosMm - *pPosiTolerance[LIFT]) <= POS_STATE[LIFT]))
+            {
+                temp = 0x0002;
+                flg_LStn = i;
+                break;
+            }
+        }
+    }
+
+    
+    // 주행 정위치 확인 함수 
+    if (((POSI_MM[TRAV1][BayNum] + *pPosiTolerance[TRAV1]) >= POS_STATE[TRAV1])
+     && ((POSI_MM[TRAV1][BayNum] - *pPosiTolerance[TRAV1]) <= POS_STATE[TRAV1]))  temp |= 0x0001;
+    else
+    {
+        for (i = 1 ; i <= *pSTN_MAX ; i++)
+        {
+            if (((STN_INFO[i].TRAV_MM + *pPosiTolerance[TRAV1]) >= POS_STATE[TRAV1])
+             && ((STN_INFO[i].TRAV_MM - *pPosiTolerance[TRAV1]) <= POS_STATE[TRAV1]))
+            {
+                temp |= 0x0001;
+                break;
+            }
+        }
+    }
+    
+    flg_TPos = temp & 0x0001;
+    flg_LDPos = (temp >> 1) & 0x0001;
+    flg_LUPos = (temp >> 2) & 0x0001;
+    
+#ifdef  DOG_TYPE
+    if (ST_TSF && ST_TSR)   flg_TPos = 1;
+    else                    flg_TPos = 0;
+    if ((ST_LSU && !ST_LSD) || (ST_SSU && !ST_SSD)) flg_LDPos = 1;
+    else                                            flg_LDPos = 0;
+    if ((ST_LSD && !ST_LSU) || (ST_SSD && !ST_SSU)) flg_LUPos = 1;
+    else                                            flg_LUPos = 0;
+#endif    
+    
+    
+    if (ST_TSF && ST_TSR)   flg_TPos2 = 1;
+    else                    flg_TPos2 = 0;
+    if ((ST_LSU && !ST_LSD) || (ST_SSU && !ST_SSD)) flg_LDPos2 = 1;
+    else                                            flg_LDPos2 = 0;
+    if ((ST_LSD && !ST_LSU) || (ST_SSD && !ST_SSU)) flg_LUPos2 = 1;
+    else                                            flg_LUPos2 = 0;
+    
+}   
+
+
+void UpdatePosNum (void)
+{
+    if (LevNum == PosiNumMin[LIFT])
+    {
+        if (POS_STATE[LIFT] > ((POSI_MM[LIFT][LevNum] + POSI_MM[LIFT][LevNum+1]) >> 1))
+        // && (POS_STATE[LIFT] <= POSI_MM[LIFT][LevNum+1]))
+        {
+            LevNum ++;
+        }
+    }
+    else if (LevNum == *pPosiNumMax[LIFT])
+    {
+        //if ((POS_STATE[LIFT] >  POSI_MM[LIFT][LevNum-1]) 
+         if (POS_STATE[LIFT] <= ((POSI_MM[LIFT][LevNum] + POSI_MM[LIFT][LevNum-1]) >> 1))
+        {
+            LevNum--;
+        }
+    }
+    else
+    {
+        if (POS_STATE[LIFT] > ((POSI_MM[LIFT][LevNum] + POSI_MM[LIFT][LevNum+1]) >> 1))
+        // && (POS_STATE[LIFT] <= POSI_MM[LIFT][LevNum+1]))
+        {
+            LevNum ++;
+        }
+        //else if ((POS_STATE[LIFT] >  POSI_MM[LIFT][LevNum-1]) 
+        else if (POS_STATE[LIFT] <= ((POSI_MM[LIFT][LevNum] + POSI_MM[LIFT][LevNum-1]) >> 1))
+        {
+            LevNum --;
+        }
+    }
+
+    if (BayNum == PosiNumMin[TRAV1])
+    {
+        if (POS_STATE[TRAV1] > ((POSI_MM[TRAV1][BayNum] + POSI_MM[TRAV1][BayNum+1]) >> 1))
+        // && (POS_STATE[TRAV1] <= POSI_MM[TRAV1][BayNum+1]))
+        {
+            BayNum ++;
+        }
+    }
+    else if (BayNum == *pPosiNumMax[TRAV1])
+    {        
+        //if ((POS_STATE[TRAV1] >  POSI_MM[TRAV1][BayNum-1]) 
+        if (POS_STATE[TRAV1] <= ((POSI_MM[TRAV1][BayNum] + POSI_MM[TRAV1][BayNum-1]) >> 1))
+        {
+            BayNum--;
+        }
+    }
+    else
+    {
+        if (POS_STATE[TRAV1] > ((POSI_MM[TRAV1][BayNum] + POSI_MM[TRAV1][BayNum+1]) >> 1))
+        // && (POS_STATE[TRAV1] <= POSI_MM[TRAV1][BayNum+1]))
+        {
+            BayNum ++;
+        }
+        //else if ((POS_STATE[TRAV1] >  POSI_MM[TRAV1][BayNum-1]) 
+        else if (POS_STATE[TRAV1] <= ((POSI_MM[TRAV1][BayNum] + POSI_MM[TRAV1][BayNum-1]) >> 1))
+        {
+            BayNum --;
+        }
+    }     
+}
+
+
+void UpdateBDI(void)
+{
+    uint16_t  temp;
+    
+    temp = (GPIOE->IDR & (BIT02_SET | BIT03_SET | BIT04_SET | BIT05_SET | BIT06_SET)) >> 2;
+    temp |= ((GPIOI->IDR & BIT08_SET) >> 8) << 5;
+    temp |= ((GPIOC->IDR & BIT13_SET) >> 13) << 6;
+    temp |= ((GPIOI->IDR & (BIT10_SET | BIT11_SET)) >> 10) << 7;
+    temp |= ((GPIOF->IDR & (BIT09_SET | BIT10_SET)) >> 9) << 9;
+    temp |= ((GPIOC->IDR & (BIT02_SET | BIT03_SET)) >> 2) << 11;
+    temp |= (GPIOB->IDR & (BIT00_SET | BIT01_SET)) <<13;
+    temp |= ((GPIOF->IDR & BIT11_SET) >> 11) << 15;
+    MCU_DI.all = ~temp;     
+}
+
+
+void UpdateBDO(void)
+{
+    if (!MCU_DO.bit.LP_RED)    GPIOH->ODR |= GPIO_Pin_8;    else    GPIOH->ODR &= ~GPIO_Pin_8;
+    if (!MCU_DO.bit.LP_YEL)    GPIOH->ODR |= GPIO_Pin_9;    else    GPIOH->ODR &= ~GPIO_Pin_9;
+    if (!MCU_DO.bit.LP_GRN)    GPIOH->ODR |= GPIO_Pin_11;   else    GPIOH->ODR &= ~GPIO_Pin_11;
+    if (!MCU_DO.bit.LP_BZ)     GPIOH->ODR |= GPIO_Pin_12;   else    GPIOH->ODR &= ~GPIO_Pin_12;
+    if (!MCU_DO.bit.LIHB)      GPIOB->ODR |= GPIO_Pin_14;   else    GPIOB->ODR &= ~GPIO_Pin_14;
+    if (!MCU_DO.bit.LEN)       GPIOB->ODR |= GPIO_Pin_15;   else    GPIOB->ODR &= ~GPIO_Pin_15;
+    if (!MCU_DO.bit.LRST)      GPIOC->ODR |= GPIO_Pin_8;    else    GPIOC->ODR &= ~GPIO_Pin_8;
+    if (!MCU_DO.bit.MY7)       GPIOC->ODR |= GPIO_Pin_9;    else    GPIOC->ODR &= ~GPIO_Pin_9;
+    if (!MCU_DO.bit.T1IHB)     GPIOA->ODR |= GPIO_Pin_8;    else    GPIOA->ODR &= ~GPIO_Pin_8;
+    if (!MCU_DO.bit.T1EN)      GPIOH->ODR |= GPIO_Pin_14;   else    GPIOH->ODR &= ~GPIO_Pin_14;
+    if (!MCU_DO.bit.T1RST)     GPIOH->ODR |= GPIO_Pin_15;   else    GPIOH->ODR &= ~GPIO_Pin_15;
+    if (!MCU_DO.bit.MY11)      GPIOI->ODR |= GPIO_Pin_0;    else    GPIOI->ODR &= ~GPIO_Pin_0;
+    if (!MCU_DO.bit.T2IHB)     GPIOI->ODR |= GPIO_Pin_4;    else    GPIOI->ODR &= ~GPIO_Pin_4;
+    if (!MCU_DO.bit.T2EN)      GPIOI->ODR |= GPIO_Pin_5;    else    GPIOI->ODR &= ~GPIO_Pin_5;
+    if (!MCU_DO.bit.T2RST)     GPIOI->ODR |= GPIO_Pin_6;    else    GPIOI->ODR &= ~GPIO_Pin_6;
+    if (!MCU_DO.bit.MY15)      GPIOI->ODR |= GPIO_Pin_7;    else    GPIOI->ODR &= ~GPIO_Pin_7;     
+}
+
+
+void InvParameterWrite (uint16_t INVSEL, uint32_t PARA, uint16_t DATA)
+{
+    uint16_t temp;
+    uint32_t InvID = INVSEL + 2;
+    uint32_t index = PARA >> 8;
+    uint32_t datalength = PARA & 0xFF;
+    uint32_t cnt = 0xFFFF;
+     
+    do
+    {
+        InvParameterWriteAccess(index, InvID, DATA, (datalength + 3));           // Write parameter volatile
+        temp = InvParameterReadAccess(index, InvID, (datalength + 1)) - DATA;    // Read parameter
+        if (cnt-- == 0) {return;}   // 추후 에러 처리
+    }
+    while (temp != 0);
+}
+
+
+void InvParameterWriteVlt4byte (uint32_t index, uint32_t ID, uint32_t data)
+{
+    uint16_t temp;
+    uint32_t cnt = 0xFFFF;
+     
+    do
+    {
+        InvParameterWriteAccess(index, ID, data, WRITE_PARA_VLT_4BYTE);         // Write parameter volatile
+        temp = InvParameterReadAccess(index, ID, READ_PARA_4BYTE) - data;       // Read parameter
+        if (cnt-- == 0) {return;}   // 추후 에러 처리
+    }
+    while (temp != 0);    
+}
+
+void ForcedMode (uint16_t mode)  // 1: 강제모드, 0: 일반모드
+{
+  
+    
+    switch (ForceModeStep)
+    {
+        case 0 :
+            MCU_DO.bit.LIHB = 0;
+            MCU_DO.bit.T1IHB = 0;
+            MCU_DO.bit.T2IHB = 0;
+            
+            flg_InvParaChg = 1;
+            ForceModeStep = 1;
+            break;
+        
+        case 1 :
+#ifdef  __USE_MDX
+            uint16_t temp;
+        
+            if (mode)
+            {
+                InvParameterWriteAccess(BIN_DI04, ID_INV1, 0, WRITE_PARA_VLT_4BYTE);     
+                InvParameterWriteAccess(BIN_DI05, ID_INV1, 0, WRITE_PARA_VLT_4BYTE);
+                InvParameterWriteAccess(BIN_DI04, ID_INV2, 0, WRITE_PARA_VLT_4BYTE);
+                InvParameterWriteAccess(BIN_DI05, ID_INV2, 0, WRITE_PARA_VLT_4BYTE);
+                temp  =  InvParameterReadAccess(BIN_DI04, ID_INV1, READ_PARA_4BYTE); 
+                temp |= (InvParameterReadAccess(BIN_DI05, ID_INV1, READ_PARA_4BYTE) << 4);
+                temp |= (InvParameterReadAccess(BIN_DI04, ID_INV2, READ_PARA_4BYTE) << 8);
+                temp |= (InvParameterReadAccess(BIN_DI05, ID_INV2, READ_PARA_4BYTE) << 12);
+            }
+            else
+            {
+                InvParameterWriteAccess(BIN_DI04, ID_INV1, 0xE, WRITE_PARA_VLT_4BYTE);
+                InvParameterWriteAccess(BIN_DI05, ID_INV1, 0xF, WRITE_PARA_VLT_4BYTE);
+                InvParameterWriteAccess(BIN_DI04, ID_INV2, 0xE, WRITE_PARA_VLT_4BYTE);
+                InvParameterWriteAccess(BIN_DI05, ID_INV2, 0xF, WRITE_PARA_VLT_4BYTE);
+                temp  =  (InvParameterReadAccess(BIN_DI04, ID_INV1, READ_PARA_4BYTE) - 0xE);     
+                temp |= ((InvParameterReadAccess(BIN_DI05, ID_INV1, READ_PARA_4BYTE) - 0xF) << 4);
+                temp |= ((InvParameterReadAccess(BIN_DI04, ID_INV2, READ_PARA_4BYTE) - 0xE) << 8);
+                temp |= ((InvParameterReadAccess(BIN_DI05, ID_INV2, READ_PARA_4BYTE) - 0xF) << 12);
+            }
+            if (temp == 0) ForceModeStep = 2;
+#else
+            if (mode)   ST_FORCED = 1;
+            else        ST_FORCED = 0;
+            ForceModeStep = 2;              
+#endif            
+            break;
+    
+        case 2 :
+            MCU_DO.bit.LIHB = 1;
+            MCU_DO.bit.T1IHB = 1;
+            MCU_DO.bit.T2IHB = 1;
+            flg_ForcedMode = mode;
+            flg_InvParaChg = 0;
+            ForceModeStep = 0;
+            break;
+    }    
+}
+
+
+void UpdateTsdata (void)
+{
+    TsData.BAY = BayNum;                // 현재 BAY 값
+    TsData.LEV = LevNum;                // 현재 LEV 값
+    
+    TsData.STAT2.bit.TRC = flg_TPos;                    // 주행 정위치 LAMP
+    TsData.STAT2.bit.LSD = flg_LDPos;     // 승강 하위치 LAMP
+    TsData.STAT2.bit.LSU = flg_LUPos;     // 승강 상위치 LAMP
+    
+#ifdef  __USE_STMC   
+    if (Fk1LPC == 0)                    TsData.STAT2.bit.Fk1C = 1;      // 포크1 중앙 LAMP
+    else if (Fk1LPC == FK1STRK_L_P)     TsData.STAT2.bit.Fk1L = 1;      // 포크1 좌 LAMP
+    else if (Fk1LPC == -FK1STRK_R_P)    TsData.STAT2.bit.Fk1R = 1;      // 포크1 우 LAMP
+    else
+    {
+        TsData.STAT2.bit.Fk1C = 0;
+        TsData.STAT2.bit.Fk1L = 0;
+        TsData.STAT2.bit.Fk1R = 0;
+    }
+    
+    if (Fk2LPC == 0)                    TsData.STAT2.bit.Fk2C = 1;      // 포크2 중앙 LAMP
+    else if (Fk2LPC == FK2STRK_L_P)     TsData.STAT2.bit.Fk2L = 1;      // 포크2 좌 LAMP
+    else if (Fk2LPC == -FK2STRK_R_P)    TsData.STAT2.bit.Fk2R = 1;      // 포크2 우 LAMP
+    else
+    {
+        TsData.STAT2.bit.Fk2C = 0;
+        TsData.STAT2.bit.Fk2L = 0;
+        TsData.STAT2.bit.Fk2R = 0;
+    }
+#else
+    if (ST_FCL1 && ST_FCR1)             TsData.STAT2.bit.Fk1C = 1;      // 포크1 중앙 LAMP
+    else if (ST_FEL1)                   TsData.STAT2.bit.Fk1L = 1;      // 포크1 좌 LAMP
+    else if (ST_FER1)                   TsData.STAT2.bit.Fk1R = 1;      // 포크1 우 LAMP
+    else
+    {
+        TsData.STAT2.bit.Fk1C = 0;
+        TsData.STAT2.bit.Fk1L = 0;
+        TsData.STAT2.bit.Fk1R = 0;
+    }
+    
+    if (ST_FCL2 && ST_FCR2)             TsData.STAT2.bit.Fk2C = 1;      // 포크2 중앙 LAMP
+    else if (ST_FEL2)                   TsData.STAT2.bit.Fk2L = 1;      // 포크2 좌 LAMP
+    else if (ST_FER2)                   TsData.STAT2.bit.Fk2R = 1;      // 포크2 우 LAMP
+    else
+    {
+        TsData.STAT2.bit.Fk2C = 0;
+        TsData.STAT2.bit.Fk2L = 0;
+        TsData.STAT2.bit.Fk2R = 0;
+    }
+#endif
+    
+    // 센서상태 LAMP 
+    TsData.IOSTAT1.bit.GOX1 = ST_GOX1;
+    TsData.IOSTAT1.bit.GOX2 = ST_GOX2;
+    TsData.IOSTAT1.bit.LSU = ST_LSU;
+    TsData.IOSTAT1.bit.LSD = ST_LSD;
+    TsData.IOSTAT1.bit.SSU = ST_SSU;
+    TsData.IOSTAT1.bit.SSD = ST_SSD;
+
+#ifdef  __USE_MDX    
+    TsData.IOSTAT1.bit.LST = MDX61B.STATE1[LIFT].bit.LS_CW;
+    TsData.IOSTAT1.bit.TST = MDX61B.STATE1[TRAV1].bit.LS_CW;
+#else
+    TsData.IOSTAT1.bit.LST = HIMC[LIFT].STATE3.bit.LMT_SW;
+    TsData.IOSTAT1.bit.TST = HIMC[TRAV1].STATE3.bit.LMT_SW;
+#endif    
+    
+    TsData.IOSTAT2.bit.TDF = ST_TDF;
+    TsData.IOSTAT2.bit.TDR = ST_TDR;
+    TsData.IOSTAT2.bit.LDU = ST_LDU;
+    TsData.IOSTAT2.bit.LDD = ST_LDD;
+    TsData.IOSTAT2.bit.TSF = ST_TSF;
+    TsData.IOSTAT2.bit.TSR = ST_TSR;
+    TsData.IOSTAT2.bit.THP1 = ST_THP;
+    TsData.IOSTAT2.bit.LHP = ST_LHP;
+    
+    TsData.IOSTAT3.bit.DSTL1 = ST_DSTL1;
+    TsData.IOSTAT3.bit.DSTR1 = ST_DSTR1;
+    TsData.IOSTAT3.bit.DSTL2 = ST_DSTL2;
+    TsData.IOSTAT3.bit.DSTR2 = ST_DSTR2;
+    
+    TsData.IOSTAT4.bit.RTF1 = ST_RTF1;
+    TsData.IOSTAT4.bit.RTR1 = ST_RTR1;
+    
+    TsData.IOSTAT4.bit.FEL1 = ST_FEL1;
+    TsData.IOSTAT4.bit.FER1 = ST_FER1;
+    TsData.IOSTAT4.bit.FCL1 = ST_FCL1;
+    TsData.IOSTAT4.bit.FCR1 = ST_FCR1;
+    TsData.IOSTAT4.bit.FEL2 = ST_FEL2;
+    TsData.IOSTAT4.bit.FER2 = ST_FER2;
+    TsData.IOSTAT4.bit.FCL2 = ST_FCL2;
+    TsData.IOSTAT4.bit.FCR2 = ST_FCR2;
+ 
+    TsData.IOSTAT5.bit.GWL2 = ST_GWL2;
+    TsData.IOSTAT5.bit.GWR2 = ST_GWR2;
+    
+    TsData.IOSTAT6.bit.LAMP_RED = MCU_DO.bit.LP_RED;
+    TsData.IOSTAT6.bit.LAMP_YELLOW = MCU_DO.bit.LP_YEL;
+    TsData.IOSTAT6.bit.LAMP_GREEN = MCU_DO.bit.LP_GRN;
+    TsData.IOSTAT6.bit.LAMP_BZ = MCU_DO.bit.LP_BZ;
+    
+    TsData.IOSTAT6.bit.GWL1 = ST_GWL1;
+    TsData.IOSTAT6.bit.GWR1 = ST_GWR1;
+    
+    TsData.IOSTAT6.bit.SW_AUTO = MCU_DI.bit.KEY_AUTO;
+    TsData.IOSTAT6.bit.SW_MANU = MCU_DI.bit.KEY_INSP;
+    
+    TsData.STAT1.bit.Error = flg_FAULT;     // 이상램프 표시
+    TsData.ERRCODE = FltCode;               // 이상코드 표시
+    
+    TsData.STAT1.bit.Request = *pflg_REQUEST;
+    
+    // 명령표시 업데이트
+    TsData.FR_FK1STN = 0;   TsData.FR_FK1ROW = 0;   TsData.FR_FK1BAY1 = 0;  TsData.FR_FK1LEV = 0;
+    TsData.TO_FK1STN = 0;   TsData.TO_FK1ROW = 0;   TsData.TO_FK1BAY1 = 0;  TsData.TO_FK1LEV = 0;
+    TsData.FR_FK2STN = 0;   TsData.FR_FK2ROW = 0;   TsData.FR_FK2BAY1 = 0;  TsData.FR_FK2LEV = 0;
+    TsData.TO_FK2STN = 0;   TsData.TO_FK2ROW = 0;   TsData.TO_FK2BAY1 = 0;  TsData.TO_FK2LEV = 0;
+    TsData.STAT1.bit.FK1W = 0;
+    TsData.STAT1.bit.FK2W = 0;
+    
+    for (uint16_t i = 0; i < 4; i++)
+    {
+        if ((RxInstruction[i].FKNUM == FK1) && ((RxInstruction[i].LOAD == 1) || (RxInstruction[i].LOAD == 0)))
+        {
+            TsData.FR_FK1STN = RxInstruction[i].STN;
+            TsData.FR_FK1ROW = RxInstruction[i].ROW;
+            TsData.FR_FK1BAY1 = RxInstruction[i].BAY;
+            TsData.FR_FK1LEV = RxInstruction[i].LEV;
+            TsData.STAT1.bit.FK1W = 1;		
+        }
+        else if ((RxInstruction[i].FKNUM == FK1) && (RxInstruction[i].LOAD == 2))
+        {
+            TsData.TO_FK1STN = RxInstruction[i].STN;
+            TsData.TO_FK1ROW = RxInstruction[i].ROW;
+            TsData.TO_FK1BAY1 = RxInstruction[i].BAY;
+            TsData.TO_FK1LEV = RxInstruction[i].LEV;
+            TsData.STAT1.bit.FK1W = 1;
+        }
+        else if ((RxInstruction[i].FKNUM == FK2) && ((RxInstruction[i].LOAD == 1) || (RxInstruction[i].LOAD == 0)))
+        {
+            TsData.FR_FK2STN = RxInstruction[i].STN;
+            TsData.FR_FK2ROW = RxInstruction[i].ROW;
+            TsData.FR_FK2BAY1 = RxInstruction[i].BAY;
+            TsData.FR_FK2LEV = RxInstruction[i].LEV;
+            TsData.STAT1.bit.FK2W = 1;
+        }
+        else if ((RxInstruction[i].FKNUM == FK2) && (RxInstruction[i].LOAD == 2))
+        {
+            TsData.TO_FK2STN = RxInstruction[i].STN;
+            TsData.TO_FK2ROW = RxInstruction[i].ROW;
+            TsData.TO_FK2BAY1 = RxInstruction[i].BAY;
+            TsData.TO_FK2LEV = RxInstruction[i].LEV;
+            TsData.STAT1.bit.FK2W = 1;
+        }
+    }
+
+    // MCU 시스템 시간 업데이트
+    RTC_TimeTypeDef TsTime;
+    RTC_DateTypeDef TsDate;
+    
+    RTC_GetTime(RTC_Format_BIN, &TsTime);
+    RTC_GetDate(RTC_Format_BIN, &TsDate);
+    
+    TsData.MCU_YEAR_MON = (((uint16_t)TsDate.RTC_Year) << 8) + (TsDate.RTC_Month & 0xFF);
+    TsData.MCU_DAY_HOUR = (((uint16_t)TsDate.RTC_Date) << 8) + (TsTime.RTC_Hours & 0xFF);
+    TsData.MCU_MIN_SEC = (((uint16_t)TsTime.RTC_Minutes) << 8) + (TsTime.RTC_Seconds & 0xFF);
+    
+    // 현재에러 업데이트
+    TsData.ERR_CODE = FltCode;
+    TsData.ERR_SCODE = FltSubCode;
+    
+    // 에러내역 업데이트
+    for (uint16_t i = 0; i < 10; i++)
+    {
+        TsData.ERRHISTORY[i].data[0] = FaultState[i+1][0];   // FltCode
+        TsData.ERRHISTORY[i].data[1] = FaultState[i+1][1];  // SubCode
+        TsData.ERRHISTORY[i].data[4] = (FaultState[i+1][2] >> 8) & 0xFFFF;   //년, 월
+        TsData.ERRHISTORY[i].data[3] = ((FaultState[i+1][2] & 0xFF) << 8) + ((FaultState[i+1][3] >> 16) & 0xFF);   // 일, 시
+        TsData.ERRHISTORY[i].data[2] = FaultState[i+1][3] & 0xFFFF;          //분, 초
+    }
+}
+
+
+void UpdateSpdset (void)
+{
+    float fDecMM[2][4];
+    
+    #ifdef  __USE_MDX    
+    // 승강 120mpm / 4356rpm
+    // 승강 3000rpm 일때  3000 * 120 / 4356 = 82.644 mpm ( 82.644/60 mps)
+    // 승강 3000rpm 까지 2m/s2으로 도달 시간 = 82.644 / 60 / 2 = 0.6887
+    float LiftMpm3000 = 3000.f * 120.f / 4356.f;
+    float TravMpm3000 = 3000.f * 300.f / 4378.f;
+    
+    // 승강 자동 화물無 속도, 가감속도 세팅
+    SpdSet[LIFT][SS_AT_H].SPEED = MENU_20X_List[ITEM_200].Value;                                          //[mpm]
+    SpdSet[LIFT][SS_AT_H].fACC = (float)MENU_20X_List[ITEM_201].Value / 100.f;                            //[m/s2]
+    SpdSet[LIFT][SS_AT_H].fDEC = (float)MENU_20X_List[ITEM_202].Value / 100.f;                            //[m/s2]
+    SpdSet[LIFT][SS_AT_H].ACC_MSEC = (uint32_t)(LiftMpm3000 / 60.f / SpdSet[LIFT][SS_AT_H].fACC * 1000.f);      //[msec]
+    SpdSet[LIFT][SS_AT_H].DEC_MSEC = (uint32_t)(LiftMpm3000 / 60.f / SpdSet[LIFT][SS_AT_H].fDEC * 1000.f);      //[msec]
+    
+    // 승강 자동 화물有 속도, 가감속도 세팅
+    SpdSet[LIFT][SS_AT_M].SPEED = MENU_20X_List[ITEM_203].Value;                                          //[mpm]
+    SpdSet[LIFT][SS_AT_M].fACC = (float)MENU_20X_List[ITEM_204].Value / 100.f;                            //[m/s2]
+    SpdSet[LIFT][SS_AT_M].fDEC = (float)MENU_20X_List[ITEM_205].Value / 100.f;                            //[m/s2]
+    SpdSet[LIFT][SS_AT_M].ACC_MSEC = (uint32_t)(LiftMpm3000 / 60.f / SpdSet[LIFT][SS_AT_M].fACC * 1000.f);      //[msec]
+    SpdSet[LIFT][SS_AT_M].DEC_MSEC = (uint32_t)(LiftMpm3000 / 60.f / SpdSet[LIFT][SS_AT_M].fDEC * 1000.f);      //[msec]
+    
+    // 승강 수동 중속, 가감속도 세팅
+    SpdSet[LIFT][SS_MA_M].SPEED = MENU_20X_List[ITEM_206].Value;                                          //[mpm]
+    SpdSet[LIFT][SS_MA_M].fACC = (float)MENU_20X_List[ITEM_207].Value / 100.f;                            //[m/s2]
+    SpdSet[LIFT][SS_MA_M].fDEC = (float)MENU_20X_List[ITEM_208].Value / 100.f;                            //[m/s2]
+    SpdSet[LIFT][SS_MA_M].ACC_MSEC = (uint32_t)(LiftMpm3000 / 60.f / SpdSet[LIFT][SS_MA_M].fACC * 1000.f);
+    SpdSet[LIFT][SS_MA_M].DEC_MSEC = (uint32_t)(LiftMpm3000 / 60.f / SpdSet[LIFT][SS_MA_M].fDEC * 1000.f);
+    
+    // 승강 수동 중속, 가감속도 세팅
+    SpdSet[LIFT][SS_MA_L].SPEED = MENU_20X_List[ITEM_209].Value;                                          //[mpm]
+    SpdSet[LIFT][SS_MA_L].fACC = (float)MENU_20X_List[ITEM_210].Value / 100.f;                            //[m/s2]
+    SpdSet[LIFT][SS_MA_L].fDEC = (float)MENU_20X_List[ITEM_211].Value / 100.f;                            //[m/s2]
+    SpdSet[LIFT][SS_MA_L].ACC_MSEC = (uint32_t)(LiftMpm3000 / 60.f / SpdSet[LIFT][SS_MA_L].fACC * 1000.f);
+    SpdSet[LIFT][SS_MA_L].DEC_MSEC = (uint32_t)(LiftMpm3000 / 60.f / SpdSet[LIFT][SS_MA_L].fDEC * 1000.f);
+    
+    // 승강 수동 강제모드
+    SpdSet[LIFT][SS_FCD].SPEED = MENU_20X_List[ITEM_212].Value;                                          //[mpm]
+    SpdSet[LIFT][SS_FCD].fACC = (float)MENU_20X_List[ITEM_213].Value / 100.f;                            //[m/s2]
+    SpdSet[LIFT][SS_FCD].fDEC = (float)MENU_20X_List[ITEM_214].Value / 100.f;                            //[m/s2]
+    SpdSet[LIFT][SS_FCD].ACC_MSEC = (uint32_t)(LiftMpm3000 / 60.f / SpdSet[LIFT][SS_FCD].fACC * 1000.f);
+    SpdSet[LIFT][SS_FCD].DEC_MSEC = (uint32_t)(LiftMpm3000 / 60.f / SpdSet[LIFT][SS_FCD].fDEC * 1000.f);    
+    
+    // 주행 자동 화물無 속도, 가감속도 세팅
+    SpdSet[TRAV1][SS_AT_H].SPEED = MENU_25X_List[ITEM_250].Value;                                         //[mpm]
+    SpdSet[TRAV1][SS_AT_H].fACC = (float)MENU_25X_List[ITEM_251].Value / 100.f;                           //[m/s2]
+    SpdSet[TRAV1][SS_AT_H].fDEC = (float)MENU_25X_List[ITEM_252].Value / 100.f;                           //[m/s2]
+    SpdSet[TRAV1][SS_AT_H].ACC_MSEC = (uint32_t)(TravMpm3000 / 60.f / SpdSet[TRAV1][SS_AT_H].fACC * 1000.f);
+    SpdSet[TRAV1][SS_AT_H].DEC_MSEC = (uint32_t)(TravMpm3000 / 60.f / SpdSet[TRAV1][SS_AT_H].fDEC * 1000.f);    
+
+    // 주행 자동 화물有 속도, 가감속도 세팅
+    SpdSet[TRAV1][SS_AT_M].SPEED = MENU_25X_List[ITEM_253].Value;                                         //[mpm]
+    SpdSet[TRAV1][SS_AT_M].fACC = (float)MENU_25X_List[ITEM_254].Value / 100.f;                           //[m/s2]
+    SpdSet[TRAV1][SS_AT_M].fDEC = (float)MENU_25X_List[ITEM_255].Value / 100.f;                           //[m/s2]
+    SpdSet[TRAV1][SS_AT_M].ACC_MSEC = (uint32_t)(TravMpm3000 / 60.f / SpdSet[TRAV1][SS_AT_M].fACC * 1000.f);
+    SpdSet[TRAV1][SS_AT_M].DEC_MSEC = (uint32_t)(TravMpm3000 / 60.f / SpdSet[TRAV1][SS_AT_M].fDEC * 1000.f);
+    
+    // 주행 수동 중속, 가감속도 세팅
+    SpdSet[TRAV1][SS_MA_M].SPEED = MENU_25X_List[ITEM_256].Value;                                         //[mpm]
+    SpdSet[TRAV1][SS_MA_M].fACC = (float)MENU_25X_List[ITEM_257].Value / 100.f;                           //[m/s2]
+    SpdSet[TRAV1][SS_MA_M].fDEC = (float)MENU_25X_List[ITEM_258].Value / 100.f;                           //[m/s2]
+    SpdSet[TRAV1][SS_MA_M].ACC_MSEC = (uint32_t)(TravMpm3000 / 60.f / SpdSet[TRAV1][SS_MA_M].fACC * 1000.f);
+    SpdSet[TRAV1][SS_MA_M].DEC_MSEC = (uint32_t)(TravMpm3000 / 60.f / SpdSet[TRAV1][SS_MA_M].fDEC * 1000.f);
+    
+    // 주행 수동 저속, 가감속도 세팅
+    SpdSet[TRAV1][SS_MA_L].SPEED = MENU_25X_List[ITEM_259].Value;                                         //[mpm]
+    SpdSet[TRAV1][SS_MA_L].fACC = (float)MENU_25X_List[ITEM_260].Value / 100.f;                           //[m/s2]
+    SpdSet[TRAV1][SS_MA_L].fDEC = (float)MENU_25X_List[ITEM_261].Value / 100.f;                           //[m/s2]
+    SpdSet[TRAV1][SS_MA_L].ACC_MSEC = (uint32_t)(TravMpm3000 / 60.f / SpdSet[TRAV1][SS_MA_L].fACC * 1000.f);
+    SpdSet[TRAV1][SS_MA_L].DEC_MSEC = (uint32_t)(TravMpm3000 / 60.f / SpdSet[TRAV1][SS_MA_L].fDEC * 1000.f);
+
+    // 주행 수동 강제모드
+    SpdSet[TRAV1][SS_FCD].SPEED = MENU_25X_List[ITEM_262].Value;                                         //[mpm]
+    SpdSet[TRAV1][SS_FCD].fACC = (float)MENU_25X_List[ITEM_263].Value / 100.f;                           //[m/s2]
+    SpdSet[TRAV1][SS_FCD].fDEC = (float)MENU_25X_List[ITEM_264].Value / 100.f;                           //[m/s2]
+    SpdSet[TRAV1][SS_FCD].ACC_MSEC = (uint32_t)(TravMpm3000 / 60.f / SpdSet[TRAV1][SS_FCD].fACC * 1000.f);
+    SpdSet[TRAV1][SS_FCD].DEC_MSEC = (uint32_t)(TravMpm3000 / 60.f / SpdSet[TRAV1][SS_FCD].fDEC * 1000.f);
+
+    
+    // 테스트
+    ConstVelMinMM[LIFT][SS_AT_H] = (uint32_t)(((1.f / SpdSet[LIFT][SS_AT_H].fACC) + (1.f / SpdSet[LIFT][SS_AT_H].fDEC)) * (float)SpdSet[LIFT][SS_AT_H].SPEED / 60.f * (float)SpdSet[LIFT][SS_AT_H].SPEED / 60.f * 500.f + 0.5f);
+    ConstVelMinMM[LIFT][SS_AT_M] = (uint32_t)(((1.f / SpdSet[LIFT][SS_AT_M].fACC) + (1.f / SpdSet[LIFT][SS_AT_M].fDEC)) * (float)SpdSet[LIFT][SS_AT_M].SPEED /60.f * (float)SpdSet[LIFT][SS_AT_M].SPEED / 60.f * 500.f + 0.5f);  
+    ConstVelMinMM[TRAV1][SS_AT_H] = (uint32_t)(((1.f / SpdSet[TRAV1][SS_AT_H].fACC) + (1.f / SpdSet[TRAV1][SS_AT_H].fDEC)) * (float)SpdSet[TRAV1][SS_AT_H].SPEED / 60.f * (float)SpdSet[TRAV1][SS_AT_H].SPEED / 60.f * 500.f + 0.5f);   
+    ConstVelMinMM[TRAV1][SS_AT_M] = (uint32_t)(((1.f / SpdSet[TRAV1][SS_AT_M].fACC) + (1.f / SpdSet[TRAV1][SS_AT_M].fDEC)) * (float)SpdSet[TRAV1][SS_AT_M].SPEED /60.f * (float)SpdSet[TRAV1][SS_AT_M].SPEED / 60.f * 500.f + 0.5f);
+    
+    ConstVelt1[LIFT][SS_AT_H] = (float)SpdSet[LIFT][SS_AT_H].SPEED / 60.f / SpdSet[LIFT][SS_AT_H].fACC + LTJERKTIME;
+    ConstVelt3[LIFT][SS_AT_H] = (float)SpdSet[LIFT][SS_AT_H].SPEED / 60.f / SpdSet[LIFT][SS_AT_H].fDEC + LTJERKTIME;
+    ConstVels1[LIFT][SS_AT_H] = (float)SpdSet[LIFT][SS_AT_H].SPEED / 60.f * ConstVelt1[LIFT][SS_AT_H] * 500.f;
+    ConstVels3[LIFT][SS_AT_H] = (float)SpdSet[LIFT][SS_AT_H].SPEED / 60.f * ConstVelt3[LIFT][SS_AT_H] * 500.f;
+    
+    ConstVelt1[LIFT][SS_AT_M] = (float)SpdSet[LIFT][SS_AT_M].SPEED / 60.f / SpdSet[LIFT][SS_AT_M].fACC + LTJERKTIME;
+    ConstVelt3[LIFT][SS_AT_M] = (float)SpdSet[LIFT][SS_AT_M].SPEED / 60.f / SpdSet[LIFT][SS_AT_M].fDEC + LTJERKTIME;
+    ConstVels1[LIFT][SS_AT_M] = (float)SpdSet[LIFT][SS_AT_M].SPEED / 60.f * ConstVelt1[LIFT][SS_AT_M] * 500.f;
+    ConstVels3[LIFT][SS_AT_M] = (float)SpdSet[LIFT][SS_AT_M].SPEED / 60.f * ConstVelt3[LIFT][SS_AT_M] * 500.f;
+    
+    ConstVelt1[TRAV1][SS_AT_H] = (float)SpdSet[TRAV1][SS_AT_H].SPEED / 60.f / SpdSet[TRAV1][SS_AT_H].fACC + TRJERKTIME;
+    ConstVelt3[TRAV1][SS_AT_H] = (float)SpdSet[TRAV1][SS_AT_H].SPEED / 60.f / SpdSet[TRAV1][SS_AT_H].fDEC + TRJERKTIME;
+    ConstVels1[TRAV1][SS_AT_H] = (float)SpdSet[TRAV1][SS_AT_H].SPEED / 60.f * ConstVelt1[TRAV1][SS_AT_H] * 500.f;
+    ConstVels3[TRAV1][SS_AT_H] = (float)SpdSet[TRAV1][SS_AT_H].SPEED / 60.f * ConstVelt3[TRAV1][SS_AT_H] * 500.f;
+
+    ConstVelt1[TRAV1][SS_AT_M] = (float)SpdSet[TRAV1][SS_AT_M].SPEED / 60.f / SpdSet[TRAV1][SS_AT_M].fACC + TRJERKTIME;
+    ConstVelt3[TRAV1][SS_AT_M] = (float)SpdSet[TRAV1][SS_AT_M].SPEED / 60.f / SpdSet[TRAV1][SS_AT_M].fDEC + TRJERKTIME;
+    ConstVels1[TRAV1][SS_AT_M] = (float)SpdSet[TRAV1][SS_AT_M].SPEED / 60.f * ConstVelt1[TRAV1][SS_AT_M] * 500.f;
+    ConstVels3[TRAV1][SS_AT_M] = (float)SpdSet[TRAV1][SS_AT_M].SPEED / 60.f * ConstVelt3[TRAV1][SS_AT_M] * 500.f;    
+#else
+
+    // 승강 자동 화물無 속도, 가감속도 세팅
+    SpdSet[LIFT][SS_AT_H].SPEED = MENU_20X_List[ITEM_200].Value;                                          //[m/m]
+    SpdSet[LIFT][SS_AT_H].ACC = MENU_20X_List[ITEM_201].Value;      
+    SpdSet[LIFT][SS_AT_H].DEC = MENU_20X_List[ITEM_202].Value;
+    SpdSet[LIFT][SS_AT_H].JTACC = MENU_20X_List[ITEM_203].Value;
+    SpdSet[LIFT][SS_AT_H].JTDEC = MENU_20X_List[ITEM_204].Value;
+    SpdSet[LIFT][SS_AT_H].fACC = (float)MENU_20X_List[ITEM_201].Value / 100.f;                            //[m/s2]
+    SpdSet[LIFT][SS_AT_H].fDEC = (float)MENU_20X_List[ITEM_202].Value / 100.f;                            //[m/s2]
+    SpdSet[LIFT][SS_AT_H].fJTACC = (float)MENU_20X_List[ITEM_203].Value / 100.f;
+    SpdSet[LIFT][SS_AT_H].fJTDEC = (float)MENU_20X_List[ITEM_204].Value / 100.f;
+    
+    // 승강 자동 화물有 속도, 가감속도 세팅
+    SpdSet[LIFT][SS_AT_M].SPEED = MENU_20X_List[ITEM_205].Value;                                          //[m/m]
+    SpdSet[LIFT][SS_AT_M].ACC = MENU_20X_List[ITEM_206].Value;      
+    SpdSet[LIFT][SS_AT_M].DEC = MENU_20X_List[ITEM_207].Value;
+    SpdSet[LIFT][SS_AT_M].JTACC = MENU_20X_List[ITEM_208].Value;
+    SpdSet[LIFT][SS_AT_M].JTDEC = MENU_20X_List[ITEM_209].Value;
+    SpdSet[LIFT][SS_AT_M].fACC = (float)MENU_20X_List[ITEM_206].Value / 100.f;                            //[m/s2]
+    SpdSet[LIFT][SS_AT_M].fDEC = (float)MENU_20X_List[ITEM_207].Value / 100.f;                            //[m/s2]
+    SpdSet[LIFT][SS_AT_M].fJTACC = (float)MENU_20X_List[ITEM_208].Value / 100.f;
+    SpdSet[LIFT][SS_AT_M].fJTDEC = (float)MENU_20X_List[ITEM_209].Value / 100.f;
+    
+    // 승강 수동 중속, 가감속도 세팅
+    SpdSet[LIFT][SS_MA_M].SPEED = MENU_20X_List[ITEM_210].Value;                                          //[m/m]
+    SpdSet[LIFT][SS_MA_M].ACC = MENU_20X_List[ITEM_211].Value;      
+    SpdSet[LIFT][SS_MA_M].DEC = MENU_20X_List[ITEM_212].Value;
+    SpdSet[LIFT][SS_MA_M].JTACC = MENU_20X_List[ITEM_213].Value;
+    SpdSet[LIFT][SS_MA_M].JTDEC = MENU_20X_List[ITEM_214].Value;
+    SpdSet[LIFT][SS_MA_M].fACC = (float)MENU_20X_List[ITEM_211].Value / 100.f;                            //[m/s2]
+    SpdSet[LIFT][SS_MA_M].fDEC = (float)MENU_20X_List[ITEM_212].Value / 100.f;                            //[m/s2]
+    SpdSet[LIFT][SS_MA_M].fJTACC = (float)MENU_20X_List[ITEM_213].Value / 100.f;
+    SpdSet[LIFT][SS_MA_M].fJTDEC = (float)MENU_20X_List[ITEM_214].Value / 100.f;
+    
+    // 승강 수동 중속, 가감속도 세팅
+    SpdSet[LIFT][SS_MA_L].SPEED = MENU_20X_List[ITEM_215].Value;                                          //[m/m]
+    SpdSet[LIFT][SS_MA_L].ACC = MENU_20X_List[ITEM_216].Value;      
+    SpdSet[LIFT][SS_MA_L].DEC = MENU_20X_List[ITEM_217].Value;
+    SpdSet[LIFT][SS_MA_L].JTACC = MENU_20X_List[ITEM_218].Value;
+    SpdSet[LIFT][SS_MA_L].JTDEC = MENU_20X_List[ITEM_219].Value;
+    SpdSet[LIFT][SS_MA_L].fACC = (float)MENU_20X_List[ITEM_216].Value / 100.f;                            //[m/s2]
+    SpdSet[LIFT][SS_MA_L].fDEC = (float)MENU_20X_List[ITEM_217].Value / 100.f;                            //[m/s2]
+    SpdSet[LIFT][SS_MA_L].fJTACC = (float)MENU_20X_List[ITEM_218].Value / 100.f;
+    SpdSet[LIFT][SS_MA_L].fJTDEC = (float)MENU_20X_List[ITEM_219].Value / 100.f;
+    
+    // 승강 수동 강제모드
+    SpdSet[LIFT][SS_FCD].SPEED = MENU_20X_List[ITEM_220].Value;                                          //[m/m]
+    SpdSet[LIFT][SS_FCD].ACC = MENU_20X_List[ITEM_221].Value;      
+    SpdSet[LIFT][SS_FCD].DEC = MENU_20X_List[ITEM_222].Value;
+    SpdSet[LIFT][SS_FCD].JTACC = MENU_20X_List[ITEM_223].Value;
+    SpdSet[LIFT][SS_FCD].JTDEC = MENU_20X_List[ITEM_224].Value;
+    SpdSet[LIFT][SS_FCD].fACC = (float)MENU_20X_List[ITEM_221].Value / 100.f;                            //[m/s2]
+    SpdSet[LIFT][SS_FCD].fDEC = (float)MENU_20X_List[ITEM_222].Value / 100.f;                            //[m/s2]
+    SpdSet[LIFT][SS_FCD].fJTACC = (float)MENU_20X_List[ITEM_223].Value / 100.f;
+    SpdSet[LIFT][SS_FCD].fJTDEC = (float)MENU_20X_List[ITEM_224].Value / 100.f;     
+
+    // 승강 원점확인1
+    SpdSet[LIFT][SS_HOME1].SPEED = MENU_20X_List[ITEM_225].Value;                                          //[m/m]
+    SpdSet[LIFT][SS_HOME1].ACC = MENU_20X_List[ITEM_227].Value;      
+    SpdSet[LIFT][SS_HOME1].DEC = MENU_20X_List[ITEM_228].Value;
+    SpdSet[LIFT][SS_HOME1].JTACC = 1;
+    SpdSet[LIFT][SS_HOME1].JTDEC = 1;
+    SpdSet[LIFT][SS_HOME1].fACC = (float)MENU_20X_List[ITEM_227].Value / 100.f;                            //[m/s2]
+    SpdSet[LIFT][SS_HOME1].fDEC = (float)MENU_20X_List[ITEM_228].Value / 100.f;                            //[m/s2]
+    SpdSet[LIFT][SS_HOME1].fJTACC = 0.01f;
+    SpdSet[LIFT][SS_HOME1].fJTDEC = 0.01f;
+    
+    // 승강 원점확인2
+    SpdSet[LIFT][SS_HOME2].SPEED = MENU_20X_List[ITEM_226].Value;                                          //[m/m]
+    SpdSet[LIFT][SS_HOME2].ACC = MENU_20X_List[ITEM_227].Value;      
+    SpdSet[LIFT][SS_HOME2].DEC = MENU_20X_List[ITEM_228].Value;
+    SpdSet[LIFT][SS_HOME2].JTACC = 1;
+    SpdSet[LIFT][SS_HOME2].JTDEC = 1;
+    SpdSet[LIFT][SS_HOME2].fACC = (float)MENU_20X_List[ITEM_227].Value / 100.f;                            //[m/s2]
+    SpdSet[LIFT][SS_HOME2].fDEC = (float)MENU_20X_List[ITEM_228].Value / 100.f;                            //[m/s2]
+    SpdSet[LIFT][SS_HOME2].fJTACC = 0.01f;
+    SpdSet[LIFT][SS_HOME2].fJTDEC = 0.01f;
+
+    // 승강 비상정지  
+    SpdSet[LIFT][SS_EMG].DEC = MENU_20X_List[ITEM_230].Value;
+    SpdSet[LIFT][SS_EMG].JTDEC = MENU_20X_List[ITEM_231].Value;
+    SpdSet[LIFT][SS_EMG].fDEC = (float)MENU_20X_List[ITEM_230].Value / 100.f;                            //[m/s2]
+    SpdSet[LIFT][SS_EMG].fJTDEC = (float)MENU_20X_List[ITEM_231].Value / 100.f;
+
+    // 승강 감속거리 계산
+    fDecMM[LIFT][AT_H] = ((float)SpdSet[LIFT][SS_AT_H].SPEED / 60.f) * (((float)SpdSet[LIFT][SS_AT_H].SPEED / 60.f) / SpdSet[LIFT][SS_AT_H].fDEC + SpdSet[LIFT][SS_AT_H].fJTDEC) * 0.5f;
+    fDecMM[LIFT][AT_M] = ((float)SpdSet[LIFT][SS_AT_M].SPEED / 60.f) * (((float)SpdSet[LIFT][SS_AT_M].SPEED / 60.f) / SpdSet[LIFT][SS_AT_M].fDEC + SpdSet[LIFT][SS_AT_M].fJTDEC) * 0.5f;
+    fDecMM[LIFT][EMG_H] = ((float)SpdSet[LIFT][SS_AT_H].SPEED / 60.f) * (((float)SpdSet[LIFT][SS_AT_H].SPEED / 60.f) / SpdSet[LIFT][SS_EMG].fDEC + SpdSet[LIFT][SS_EMG].fJTDEC) * 0.5f;
+    fDecMM[LIFT][EMG_M] = ((float)SpdSet[LIFT][SS_AT_M].SPEED / 60.f) * (((float)SpdSet[LIFT][SS_AT_M].SPEED / 60.f) / SpdSet[LIFT][SS_EMG].fDEC + SpdSet[LIFT][SS_EMG].fJTDEC) * 0.5f;
+    
+    // 승강 감속거리 HHT 표시
+    MENU_20X_List[ITEM_239].Value = (int32_t)(fDecMM[LIFT][AT_H] * 1000.f + 0.5f);               // mm
+    MENU_20X_List[ITEM_240].Value = (int32_t)(fDecMM[LIFT][EMG_H]* 1000.f + 0.5f);               // mm
+    MENU_20X_List[ITEM_241].Value = (int32_t)(fDecMM[LIFT][AT_M] * 1000.f + 0.5f);               // mm
+    MENU_20X_List[ITEM_242].Value = (int32_t)(fDecMM[LIFT][EMG_M] * 1000.f + 0.5f);               // mm
+
+
+    // 주행 자동 화물無 속도, 가감속도 세팅
+    SpdSet[TRAV1][SS_AT_H].SPEED = MENU_25X_List[ITEM_250].Value;                                          //[m/m]
+    SpdSet[TRAV1][SS_AT_H].ACC = MENU_25X_List[ITEM_251].Value;      
+    SpdSet[TRAV1][SS_AT_H].DEC = MENU_25X_List[ITEM_252].Value;
+    SpdSet[TRAV1][SS_AT_H].JTACC = MENU_25X_List[ITEM_253].Value;
+    SpdSet[TRAV1][SS_AT_H].JTDEC = MENU_25X_List[ITEM_254].Value;
+    SpdSet[TRAV1][SS_AT_H].fACC = (float)MENU_25X_List[ITEM_251].Value / 100.f;                            //[m/s2]
+    SpdSet[TRAV1][SS_AT_H].fDEC = (float)MENU_25X_List[ITEM_252].Value / 100.f;                            //[m/s2]
+    SpdSet[TRAV1][SS_AT_H].fJTACC = (float)MENU_25X_List[ITEM_253].Value / 100.f;
+    SpdSet[TRAV1][SS_AT_H].fJTDEC = (float)MENU_25X_List[ITEM_254].Value / 100.f;
+    
+    // 주행 자동 화물有 속도, 가감속도 세팅
+    SpdSet[TRAV1][SS_AT_M].SPEED = MENU_25X_List[ITEM_255].Value;                                          //[m/m]
+    SpdSet[TRAV1][SS_AT_M].ACC = MENU_25X_List[ITEM_256].Value;      
+    SpdSet[TRAV1][SS_AT_M].DEC = MENU_25X_List[ITEM_257].Value;
+    SpdSet[TRAV1][SS_AT_M].JTACC = MENU_25X_List[ITEM_258].Value;
+    SpdSet[TRAV1][SS_AT_M].JTDEC = MENU_25X_List[ITEM_259].Value;
+    SpdSet[TRAV1][SS_AT_M].fACC = (float)MENU_25X_List[ITEM_256].Value / 100.f;                            //[m/s2]
+    SpdSet[TRAV1][SS_AT_M].fDEC = (float)MENU_25X_List[ITEM_257].Value / 100.f;                            //[m/s2]
+    SpdSet[TRAV1][SS_AT_M].fJTACC = (float)MENU_25X_List[ITEM_258].Value / 100.f;
+    SpdSet[TRAV1][SS_AT_M].fJTDEC = (float)MENU_25X_List[ITEM_259].Value / 100.f;
+    
+    // 주행 수동 중속, 가감속도 세팅
+    SpdSet[TRAV1][SS_MA_M].SPEED = MENU_25X_List[ITEM_260].Value;                                          //[m/m]
+    SpdSet[TRAV1][SS_MA_M].ACC = MENU_25X_List[ITEM_261].Value;      
+    SpdSet[TRAV1][SS_MA_M].DEC = MENU_25X_List[ITEM_262].Value;
+    SpdSet[TRAV1][SS_MA_M].JTACC = MENU_25X_List[ITEM_263].Value;
+    SpdSet[TRAV1][SS_MA_M].JTDEC = MENU_25X_List[ITEM_264].Value;
+    SpdSet[TRAV1][SS_MA_M].fACC = (float)MENU_25X_List[ITEM_261].Value / 100.f;                            //[m/s2]
+    SpdSet[TRAV1][SS_MA_M].fDEC = (float)MENU_25X_List[ITEM_262].Value / 100.f;                            //[m/s2]
+    SpdSet[TRAV1][SS_MA_M].fJTACC = (float)MENU_25X_List[ITEM_263].Value / 100.f;
+    SpdSet[TRAV1][SS_MA_M].fJTDEC = (float)MENU_25X_List[ITEM_264].Value / 100.f;
+    
+    // 주행 수동 중속, 가감속도 세팅
+    SpdSet[TRAV1][SS_MA_L].SPEED = MENU_25X_List[ITEM_265].Value;                                          //[m/m]
+    SpdSet[TRAV1][SS_MA_L].ACC = MENU_25X_List[ITEM_266].Value;      
+    SpdSet[TRAV1][SS_MA_L].DEC = MENU_25X_List[ITEM_267].Value;
+    SpdSet[TRAV1][SS_MA_L].JTACC = MENU_25X_List[ITEM_268].Value;
+    SpdSet[TRAV1][SS_MA_L].JTDEC = MENU_25X_List[ITEM_269].Value;
+    SpdSet[TRAV1][SS_MA_L].fACC = (float)MENU_25X_List[ITEM_266].Value / 100.f;                            //[m/s2]
+    SpdSet[TRAV1][SS_MA_L].fDEC = (float)MENU_25X_List[ITEM_267].Value / 100.f;                            //[m/s2]
+    SpdSet[TRAV1][SS_MA_L].fJTACC = (float)MENU_25X_List[ITEM_268].Value / 100.f;
+    SpdSet[TRAV1][SS_MA_L].fJTDEC = (float)MENU_25X_List[ITEM_269].Value / 100.f;
+    
+    // 주행 수동 강제모드
+    SpdSet[TRAV1][SS_FCD].SPEED = MENU_25X_List[ITEM_270].Value;                                          //[m/m]
+    SpdSet[TRAV1][SS_FCD].ACC = MENU_25X_List[ITEM_271].Value;      
+    SpdSet[TRAV1][SS_FCD].DEC = MENU_25X_List[ITEM_272].Value;
+    SpdSet[TRAV1][SS_FCD].JTACC = MENU_25X_List[ITEM_273].Value;
+    SpdSet[TRAV1][SS_FCD].JTDEC = MENU_25X_List[ITEM_274].Value;
+    SpdSet[TRAV1][SS_FCD].fACC = (float)MENU_25X_List[ITEM_271].Value / 100.f;                            //[m/s2]
+    SpdSet[TRAV1][SS_FCD].fDEC = (float)MENU_25X_List[ITEM_272].Value / 100.f;                            //[m/s2]
+    SpdSet[TRAV1][SS_FCD].fJTACC = (float)MENU_25X_List[ITEM_273].Value / 100.f;
+    SpdSet[TRAV1][SS_FCD].fJTDEC = (float)MENU_25X_List[ITEM_274].Value / 100.f;     
+
+    // 주행 원점확인 1
+    SpdSet[TRAV1][SS_HOME1].SPEED = MENU_25X_List[ITEM_275].Value;                                          //[m/m]
+    SpdSet[TRAV1][SS_HOME1].ACC = MENU_25X_List[ITEM_277].Value;      
+    SpdSet[TRAV1][SS_HOME1].DEC = MENU_25X_List[ITEM_278].Value;
+    SpdSet[TRAV1][SS_HOME1].JTACC = 1;
+    SpdSet[TRAV1][SS_HOME1].JTDEC = 1;
+    SpdSet[TRAV1][SS_HOME1].fACC = (float)MENU_25X_List[ITEM_277].Value / 100.f;                            //[m/s2]
+    SpdSet[TRAV1][SS_HOME1].fDEC = (float)MENU_25X_List[ITEM_278].Value / 100.f;                            //[m/s2]
+    SpdSet[TRAV1][SS_HOME1].fJTACC = 0.01f;
+    SpdSet[TRAV1][SS_HOME1].fJTDEC = 0.01f;
+    
+    // 주행 원점확인 2
+    SpdSet[TRAV1][SS_HOME2].SPEED = MENU_25X_List[ITEM_276].Value;                                          //[m/m]
+    SpdSet[TRAV1][SS_HOME2].ACC = MENU_25X_List[ITEM_277].Value;      
+    SpdSet[TRAV1][SS_HOME2].DEC = MENU_25X_List[ITEM_278].Value;
+    SpdSet[TRAV1][SS_HOME2].JTACC = 1;
+    SpdSet[TRAV1][SS_HOME2].JTDEC = 1;
+    SpdSet[TRAV1][SS_HOME2].fACC = (float)MENU_25X_List[ITEM_277].Value / 100.f;                            //[m/s2]
+    SpdSet[TRAV1][SS_HOME2].fDEC = (float)MENU_25X_List[ITEM_278].Value / 100.f;                            //[m/s2]
+    SpdSet[TRAV1][SS_HOME2].fJTACC = 0.01f;
+    SpdSet[TRAV1][SS_HOME2].fJTDEC = 0.01f;
+
+    // 주행 비상정지  
+    SpdSet[TRAV1][SS_EMG].DEC = MENU_25X_List[ITEM_280].Value;
+    SpdSet[TRAV1][SS_EMG].JTDEC = MENU_25X_List[ITEM_281].Value;
+    SpdSet[TRAV1][SS_EMG].fDEC = (float)MENU_25X_List[ITEM_280].Value / 100.f;                            //[m/s2]
+    SpdSet[TRAV1][SS_EMG].fJTDEC = (float)MENU_25X_List[ITEM_281].Value / 100.f;
+
+    // 주행 감속거리 계산
+    fDecMM[TRAV1][AT_H] = ((float)SpdSet[TRAV1][SS_AT_H].SPEED / 60.f) * (((float)SpdSet[TRAV1][SS_AT_H].SPEED / 60.f) / SpdSet[TRAV1][SS_AT_H].fDEC + SpdSet[TRAV1][SS_AT_H].fJTDEC) * 0.5f;
+    fDecMM[TRAV1][AT_M] = ((float)SpdSet[TRAV1][SS_AT_M].SPEED / 60.f) * (((float)SpdSet[TRAV1][SS_AT_M].SPEED / 60.f) / SpdSet[TRAV1][SS_AT_M].fDEC + SpdSet[TRAV1][SS_AT_M].fJTDEC) * 0.5f;
+    fDecMM[TRAV1][EMG_H] = ((float)SpdSet[TRAV1][SS_AT_H].SPEED / 60.f) * (((float)SpdSet[TRAV1][SS_AT_H].SPEED / 60.f) / SpdSet[TRAV1][SS_EMG].fDEC + SpdSet[TRAV1][SS_EMG].fJTDEC) * 0.5f;
+    fDecMM[TRAV1][EMG_M] = ((float)SpdSet[TRAV1][SS_AT_M].SPEED / 60.f) * (((float)SpdSet[TRAV1][SS_AT_M].SPEED / 60.f) / SpdSet[TRAV1][SS_EMG].fDEC + SpdSet[TRAV1][SS_EMG].fJTDEC) * 0.5f;
+    
+    // 주행 감속거리 HHT 표시
+    MENU_25X_List[ITEM_289].Value = (int32_t)(fDecMM[TRAV1][AT_H] * 1000.f + 0.5f);               // mm
+    MENU_25X_List[ITEM_290].Value = (int32_t)(fDecMM[TRAV1][EMG_H] * 1000.f + 0.5f);               // mm
+    MENU_25X_List[ITEM_291].Value = (int32_t)(fDecMM[TRAV1][AT_M] * 1000.f + 0.5f);               // mm
+    MENU_25X_List[ITEM_292].Value = (int32_t)(fDecMM[TRAV1][EMG_M] * 1000.f + 0.5f);               // mm
+    
+    
+    // 테스트
+    ConstVelMinMM[LIFT][SS_AT_H] = (uint32_t)(((1.f / SpdSet[LIFT][SS_AT_H].fACC) + (1.f / SpdSet[LIFT][SS_AT_H].fDEC)) * (float)SpdSet[LIFT][SS_AT_H].SPEED / 60.f * (float)SpdSet[LIFT][SS_AT_H].SPEED / 60.f * 500.f + 0.5f);
+    ConstVelMinMM[LIFT][SS_AT_M] = (uint32_t)(((1.f / SpdSet[LIFT][SS_AT_M].fACC) + (1.f / SpdSet[LIFT][SS_AT_M].fDEC)) * (float)SpdSet[LIFT][SS_AT_M].SPEED /60.f * (float)SpdSet[LIFT][SS_AT_M].SPEED / 60.f * 500.f + 0.5f);  
+    ConstVelMinMM[TRAV1][SS_AT_H] = (uint32_t)(((1.f / SpdSet[TRAV1][SS_AT_H].fACC) + (1.f / SpdSet[TRAV1][SS_AT_H].fDEC)) * (float)SpdSet[TRAV1][SS_AT_H].SPEED / 60.f * (float)SpdSet[TRAV1][SS_AT_H].SPEED / 60.f * 500.f + 0.5f);   
+    ConstVelMinMM[TRAV1][SS_AT_M] = (uint32_t)(((1.f / SpdSet[TRAV1][SS_AT_M].fACC) + (1.f / SpdSet[TRAV1][SS_AT_M].fDEC)) * (float)SpdSet[TRAV1][SS_AT_M].SPEED /60.f * (float)SpdSet[TRAV1][SS_AT_M].SPEED / 60.f * 500.f + 0.5f);
+    
+    ConstVelt1[LIFT][SS_AT_H] = (float)SpdSet[LIFT][SS_AT_H].SPEED / 60.f / SpdSet[LIFT][SS_AT_H].fACC + LTJERKTIME;
+    ConstVelt3[LIFT][SS_AT_H] = (float)SpdSet[LIFT][SS_AT_H].SPEED / 60.f / SpdSet[LIFT][SS_AT_H].fDEC + LTJERKTIME;
+    ConstVels1[LIFT][SS_AT_H] = (float)SpdSet[LIFT][SS_AT_H].SPEED / 60.f * ConstVelt1[LIFT][SS_AT_H] * 500.f;
+    ConstVels3[LIFT][SS_AT_H] = (float)SpdSet[LIFT][SS_AT_H].SPEED / 60.f * ConstVelt3[LIFT][SS_AT_H] * 500.f;
+    
+    ConstVelt1[LIFT][SS_AT_M] = (float)SpdSet[LIFT][SS_AT_M].SPEED / 60.f / SpdSet[LIFT][SS_AT_M].fACC + LTJERKTIME;
+    ConstVelt3[LIFT][SS_AT_M] = (float)SpdSet[LIFT][SS_AT_M].SPEED / 60.f / SpdSet[LIFT][SS_AT_M].fDEC + LTJERKTIME;
+    ConstVels1[LIFT][SS_AT_M] = (float)SpdSet[LIFT][SS_AT_M].SPEED / 60.f * ConstVelt1[LIFT][SS_AT_M] * 500.f;
+    ConstVels3[LIFT][SS_AT_M] = (float)SpdSet[LIFT][SS_AT_M].SPEED / 60.f * ConstVelt3[LIFT][SS_AT_M] * 500.f;
+    
+    ConstVelt1[TRAV1][SS_AT_H] = (float)SpdSet[TRAV1][SS_AT_H].SPEED / 60.f / SpdSet[TRAV1][SS_AT_H].fACC + TRJERKTIME;
+    ConstVelt3[TRAV1][SS_AT_H] = (float)SpdSet[TRAV1][SS_AT_H].SPEED / 60.f / SpdSet[TRAV1][SS_AT_H].fDEC + TRJERKTIME;
+    ConstVels1[TRAV1][SS_AT_H] = (float)SpdSet[TRAV1][SS_AT_H].SPEED / 60.f * ConstVelt1[TRAV1][SS_AT_H] * 500.f;
+    ConstVels3[TRAV1][SS_AT_H] = (float)SpdSet[TRAV1][SS_AT_H].SPEED / 60.f * ConstVelt3[TRAV1][SS_AT_H] * 500.f;
+
+    ConstVelt1[TRAV1][SS_AT_M] = (float)SpdSet[TRAV1][SS_AT_M].SPEED / 60.f / SpdSet[TRAV1][SS_AT_M].fACC + TRJERKTIME;
+    ConstVelt3[TRAV1][SS_AT_M] = (float)SpdSet[TRAV1][SS_AT_M].SPEED / 60.f / SpdSet[TRAV1][SS_AT_M].fDEC + TRJERKTIME;
+    ConstVels1[TRAV1][SS_AT_M] = (float)SpdSet[TRAV1][SS_AT_M].SPEED / 60.f * ConstVelt1[TRAV1][SS_AT_M] * 500.f;
+    ConstVels3[TRAV1][SS_AT_M] = (float)SpdSet[TRAV1][SS_AT_M].SPEED / 60.f * ConstVelt3[TRAV1][SS_AT_M] * 500.f; 
+#endif
+    
+}
+
+
+void Update8BITInterlock (void)
+{
+    // 8bit 인터록 업데이트
+    CVOK[0] = ST_CVOK1;     // 이재가능 FK1 (STN1, STN2)
+    CVOK[1] = ST_CVOK2; 
+    CVOK[2] = ST_CVOK3;
+    CVOK[3] = ST_CVOK4;
+    CVOK[4] = ST_CVOK5;     // 이재가능 FK2 (STN1, STN2)
+    CVOK[5] = ST_CVOK6;
+    CVOK[6] = ST_CVOK7;
+    CVOK[7] = ST_CVOK8;
+    
+    ST_CVNO1 = CVNO[0];     // 구동금지 FK1 (STN1, STN2)
+    ST_CVNO2 = CVNO[1];
+    ST_CVNO3 = CVNO[2];
+    ST_CVNO4 = CVNO[3];
+    ST_CVNO5 = CVNO[4];     // 구동금지 FK2 (STN1, STN2)
+    ST_CVNO6 = CVNO[5];
+    ST_CVNO7 = CVNO[6];
+    ST_CVNO8 = CVNO[7];
+}
+
+
+void UpdateSensorMask (void)
+{
+    ST18_MASK.all = 0x0;
+    ST20_MASK.all = 0x0;
+    
+    
+    if (MENU_15X_List[ITEM_150].Value & 1) ST18_MASK.bit.X02 = 1;      //GWL1
+    if (MENU_15X_List[ITEM_151].Value & 1) ST18_MASK.bit.X03 = 1;      //GWR1
+    if (MENU_15X_List[ITEM_152].Value & 1) ST18_MASK.bit.X04 = 1;      //GDHFL1
+    if (MENU_15X_List[ITEM_153].Value & 1) ST18_MASK.bit.X05 = 1;      //GDHFR1
+    if (MENU_15X_List[ITEM_154].Value & 1) ST18_MASK.bit.X06 = 1;      //GDHRL1
+    if (MENU_15X_List[ITEM_155].Value & 1) ST18_MASK.bit.X07 = 1;      //GDHRR1
+    if (MENU_15X_List[ITEM_156].Value & 1) ST18_MASK.bit.X12 = 1;      //FOKL1
+    if (MENU_15X_List[ITEM_157].Value & 1) ST18_MASK.bit.X13 = 1;      //FOKR1
+    if (MENU_15X_List[ITEM_158].Value & 1) ST18_MASK.bit.X14 = 1;      //DSTL1
+    if (MENU_15X_List[ITEM_159].Value & 1) ST18_MASK.bit.X15 = 1;      //DSTR1
+    if (MENU_15X_List[ITEM_160].Value & 1) ST18_MASK.bit.X16 = 1;      //GDHHL1
+    if (MENU_15X_List[ITEM_161].Value & 1) ST18_MASK.bit.X17 = 1;      //GDHHR1
+    if (MENU_15X_List[ITEM_162].Value & 1) ST18_MASK.bit.X20 = 1;      //RTF1
+    if (MENU_15X_List[ITEM_163].Value & 1) ST18_MASK.bit.X21 = 1;      //RTR1
+    
+    if (MENU_15X_List[ITEM_150].Value & 2) ST20_MASK.bit.X02 = 1;      //GWL2
+    if (MENU_15X_List[ITEM_151].Value & 2) ST20_MASK.bit.X03 = 1;      //GWR2
+    if (MENU_15X_List[ITEM_152].Value & 2) ST20_MASK.bit.X04 = 1;      //GDHFL2
+    if (MENU_15X_List[ITEM_153].Value & 2) ST20_MASK.bit.X05 = 1;      //GDHFR2
+    if (MENU_15X_List[ITEM_154].Value & 2) ST20_MASK.bit.X06 = 1;      //GDHRL2
+    if (MENU_15X_List[ITEM_155].Value & 2) ST20_MASK.bit.X07 = 1;      //GDHRR2
+    if (MENU_15X_List[ITEM_156].Value & 2) ST20_MASK.bit.X12 = 1;      //FOKL2
+    if (MENU_15X_List[ITEM_157].Value & 2) ST20_MASK.bit.X13 = 1;      //FOKR2
+    if (MENU_15X_List[ITEM_158].Value & 2) ST20_MASK.bit.X14 = 1;      //DSTL2
+    if (MENU_15X_List[ITEM_159].Value & 2) ST20_MASK.bit.X15 = 1;      //DSTR2
+    if (MENU_15X_List[ITEM_160].Value & 2) ST20_MASK.bit.X16 = 1;      //GDHHL2
+    if (MENU_15X_List[ITEM_161].Value & 2) ST20_MASK.bit.X17 = 1;      //GDHHR2
+
+}
+
+
+void UpdateRequest (void)
+{    
+    if (*pflg_REQUEST && (ProcStep != IDLE))
+    {
+        mcu_ready_clear();
+    }
+    else if (!(*pflg_REQUEST) && (SC_STATE == ONLINE) && (ProcStep == IDLE))
+    {
+        mcu_ready_set();
+    }
+}
+
+void UpdateLP (void)
+{
+    static uint16_t BSTOP = 0;
+    static uint32_t cnt_BSTOP = 0;
+    static uint32_t cnt_GRN = 0;
+    
+    if (flg_FAULT)
+    {   // 에러상태
+        MCU_DO.bit.LP_RED = 1;
+        MCU_DO.bit.LP_YEL = 0;
+        MCU_DO.bit.LP_GRN = 0;
+        
+        if ((TsData.TEMP[0] & 0x1) || RHS2.bit.BSTOP)   BSTOP = 1;
+        if (cnt_BSTOP++ >= *pcnt_ErrBzOff)   BSTOP = 1;
+        
+        if (BSTOP)  MCU_DO.bit.LP_BZ = 0;
+        else        MCU_DO.bit.LP_BZ = 1;
+    }
+    else
+    {
+        if (MCU_DI.bit.KEY_INSP)    // 기상반 수동
+        {
+            MCU_DO.bit.LP_YEL = 1;
+            MCU_DO.bit.LP_GRN = 0;
+        }
+        else if (MCU_DI.bit.KEY_AUTO)
+        {
+            MCU_DO.bit.LP_YEL = 0;
+            
+            if (RHS1.bit.ManuSel)   // 지상반 수동 KEY 선택
+            {
+                MCU_DO.bit.LP_GRN = 0;
+            }
+            else if (RHS1.bit.OnLineSel || RHS1.bit.SautoSel)       // 지상반 Online 또는 반자동 KEY 선택
+            {
+                if (SC_STATE == ONLINE)
+                {
+                    if (ProcStep == IDLE)   
+                    {
+                        MCU_DO.bit.LP_GRN = 1;
+                        cnt_GRN = 0;
+                    }
+                    else    // 운행중에 녹색 램프 깜박임
+                    {
+                        if (cnt_GRN++ == 10)
+                        {
+                            MCU_DO.bit.LP_GRN = ~MCU_DO.bit.LP_GRN;
+                            cnt_GRN = 0;
+                        }
+                    }
+                }
+                else
+                {
+                    MCU_DO.bit.LP_GRN = 0;
+                    cnt_GRN = 0;
+                }
+            }
+        }
+        
+        MCU_DO.bit.LP_RED = 0;
+        if (ProcStep == 0) MCU_DO.bit.LP_BZ = 0;
+        BSTOP = 0;
+        cnt_BSTOP = 0;
+    }
+}
+
+
+void UpdateGcpCon (void)
+{
+    // 지상반 프로그램 시작시 지상반 비상정지 에러 방지 목적
+    if (GcpRxCnt++ >= 25)        // 5초
+    {
+        GcpCon = 0;
+        GcpConCnt = 0;
+        GcpRxCnt = 25;
+    }
+    else if (GcpConCnt++ >= 20)  // 4초
+    {
+        GcpCon = 1;
+        GcpConCnt = 20;
+    }
+}
+
+
+void HomeOperation (void)
+{
+    // 승강 
+    switch (LtHomeStep)
+    {
+        case    1 :
+            if (ST_LSU && !ST_LSD & ST_LHP) // 원점위치
+            {
+                LtHomeStep = 4;
+                break;
+            }
+        
+            if (ST_FCLR12)
+            {    
+                if (ST_LHP) SpdData[LIFT] = SpdSet[LIFT][SS_HOME2];
+                else        SpdData[LIFT] = SpdSet[LIFT][SS_HOME1];
+                HIMC[LIFT].CONTROL1.bit.MT_SEL = 1;
+                HIMC[LIFT].CONTROL1.bit.HOME = 1;
+                LtHomeStep = 2;
+            }
+            else
+            {
+                LtHomeStep = 0;
+                // 에러발생
+            }
+            break;
+
+        case    2 :
+            _INV_LIFT_JOGN_ = 1;
+            _INV_LIFT_STOP_ = 1;
+            
+            if (ST_LHP) SpdData[LIFT] = SpdSet[LIFT][SS_HOME2];
+            
+            if (ST_LSU && !ST_LSD & ST_LHP)
+            {
+                //_INV_LIFT_JOGN_ = 0;
+                SpdData[LIFT].SPEED = 0;
+                SpdData[LIFT].DEC = MENU_20X_List[ITEM_229].Value;
+                SpdData[LIFT].fDEC = (float)MENU_20X_List[ITEM_229].Value / 100.f;  
+                LtHomeStep = 3;
+            }
+            break;
+        
+        case    3 :
+            //if (!_INV_LIFT_MTTN_ && !_INV_LIFT_JOGN_)
+            if (!_INV_LIFT_MTTN_)
+            {
+                _INV_LIFT_JOGN_ = 0;
+                _INV_LIFT_STOP_ = 0;
+                LtHomeStep = 4;
+            }
+            break;
+            
+         case   4 :
+            if (ST_LSU && !ST_LSD)
+            {
+                if (((Lift_MinMm + *pLift_DnPosMm - 10) <= POS_STATE[LIFT]) && ((Lift_MinMm + *pLift_DnPosMm + 10) >= POS_STATE[LIFT]))
+                {
+                    //LtHpChk = 1;
+                    HpChk[LIFT] = 1;
+                    PosChk[LIFT] = 1;
+                    HIMC[LIFT].CONTROL1.bit.HOME = 0;
+                }
+                else
+                {
+                    // 에러발생
+                }
+            }
+            else
+            {
+                // 에러발생
+            }
+            LtHomeStep = 0;
+            break;
+    }
+    
+    // 주행 
+    switch (TrHomeStep)
+    {
+        case    1 :
+            if (ST_TSF && ST_TSR && ST_THP) // 원점위치
+            {
+                TrHomeStep = 4;
+                break;
+            }
+            
+            if (ST_FCLR12)
+            {    
+                if (ST_THP) SpdData[TRAV1] = SpdSet[TRAV1][SS_HOME2];
+                else        SpdData[TRAV1] = SpdSet[TRAV1][SS_HOME1];
+                HIMC[TRAV1].CONTROL1.bit.MT_SEL = 1;
+                HIMC[TRAV1].CONTROL1.bit.HOME = 1;
+                TrHomeStep = 2;
+                
+            }
+            else
+            {
+                TrHomeStep = 0;
+                // 에러발생
+            }
+            break;
+
+        case    2 :
+            _INV_TRAV1_JOGN_ = 1;
+            _INV_TRAV1_STOP_ = 1;
+            
+            if (ST_THP) SpdData[TRAV1] =  SpdSet[TRAV1][SS_HOME2];
+            
+            if (ST_TSF && ST_TSR && ST_THP)
+            {
+                _INV_TRAV1_JOGN_ = 0;
+                TrHomeStep = 3;
+            }
+            break;
+        
+        case    3 :
+            if (!_INV_TRAV1_MTTN_ && !_INV_TRAV1_JOGN_)
+            {
+                _INV_TRAV1_STOP_ = 0;
+                TrHomeStep = 4;
+            }
+            break;
+            
+         case   4 :
+            if (ST_TSF && ST_TSR)
+            {
+                if (((Trav_MinMm + 10) >= POS_STATE[TRAV1]) && ((Trav_MinMm - 10) <= POS_STATE[TRAV1]))
+                {
+                    //TrHpChk = 1;
+                    HpChk[TRAV1] = 1;
+                    PosChk[TRAV1] = 1;
+                    HIMC[TRAV1].CONTROL1.bit.HOME = 0;
+                }
+                else
+                {
+                    // 에러발생
+                }
+            }
+            else
+            {
+                // 에러발생
+            }
+            TrHomeStep = 0;
+            break;
+    }
+}
+
+
+void HomeOperation_PosSenType (void)
+{
+    // 승강 
+    switch (LtHomeStep)
+    {
+        case    1 :
+            if (((Lift_MinMm + *pLift_DnPosMm - *pPosiTolerance[LIFT]) <= POS_STATE[LIFT])
+             && ((Lift_MinMm + *pLift_DnPosMm + *pPosiTolerance[LIFT]) >= POS_STATE[LIFT]))
+            {
+                LtHomeStep = 3;
+                break;
+            }
+        
+            if (ST_FCLR12)
+            {    
+                SpdData[LIFT] = SpdSet[LIFT][SS_MA_M];
+                SpdData[LIFT].SPEED = SpdSet[LIFT][SS_HOME1].SPEED;
+                HIMC[LIFT].CONTROL1.bit.MT_SEL = 1;
+                POS_CONTROL[LIFT] = Lift_MinMm + *pLift_DnPosMm;
+                _INV_LIFT_STOP_ = 1;
+                _INV_LIFT_START_ = 1;
+                LtHomeStep = 2;
+            }
+            else
+            {
+                LtHomeStep = 0;
+                // 에러발생
+            }
+            break;
+
+        case    2 :
+            if (((Lift_MinMm + *pLift_DnPosMm - *pPosiTolerance[LIFT]) <= POS_STATE[LIFT])
+             && ((Lift_MinMm + *pLift_DnPosMm + *pPosiTolerance[LIFT]) >= POS_STATE[LIFT]))
+            {
+                if (!_INV_LIFT_MTTN_)
+                {
+                    SpdData[LIFT].SPEED = 0;     
+                    _INV_LIFT_START_ = 0;
+                    _INV_LIFT_STOP_ = 0;                
+                    LtHomeStep = 3;
+                }
+            }
+            break;
+            
+         case   3 :
+            if (((Lift_MinMm + *pLift_DnPosMm - *pPosiTolerance[LIFT]) <= POS_STATE[LIFT])
+             && ((Lift_MinMm + *pLift_DnPosMm + *pPosiTolerance[LIFT]) >= POS_STATE[LIFT]))
+            {
+                LtHomeStep = 0;    
+            }
+            else
+            {
+                    // 에러발생
+            }
+
+            break;
+    }
+    
+    // 주행
+    switch (TrHomeStep)
+    {
+        case    1 :
+            if (((Trav_MinMm - *pPosiTolerance[TRAV1]) <= POS_STATE[TRAV1])
+             && ((Trav_MinMm + *pPosiTolerance[TRAV1]) >= POS_STATE[TRAV1]))
+            {
+                TrHomeStep = 3;
+                break;
+            }
+        
+            if (ST_FCLR12)
+            {    
+                SpdData[TRAV1] = SpdSet[TRAV1][SS_MA_M];
+                SpdData[TRAV1].SPEED = SpdSet[TRAV1][SS_HOME1].SPEED;
+                HIMC[TRAV1].CONTROL1.bit.MT_SEL = 1;
+                POS_CONTROL[TRAV1] = Trav_MinMm;
+                _INV_TRAV1_STOP_ = 1;
+                _INV_TRAV1_START_ = 1;
+                TrHomeStep = 2;
+            }
+            else
+            {
+                TrHomeStep = 0;
+                // 에러발생
+            }
+            break;
+
+        case    2 :
+            if (((Trav_MinMm - *pPosiTolerance[TRAV1]) <= POS_STATE[TRAV1])
+             && ((Trav_MinMm + *pPosiTolerance[TRAV1]) >= POS_STATE[TRAV1]))
+            {
+                if (!_INV_TRAV1_MTTN_)
+                {
+                    SpdData[TRAV1].SPEED = 0;     
+                    _INV_TRAV1_START_ = 0;
+                    _INV_TRAV1_STOP_ = 0;                
+                    TrHomeStep = 3;
+                }
+            }
+            break;
+            
+         case   3 :
+            if (((Trav_MinMm - *pPosiTolerance[TRAV1]) <= POS_STATE[TRAV1])
+             && ((Trav_MinMm + *pPosiTolerance[TRAV1]) >= POS_STATE[TRAV1]))
+            {
+                TrHomeStep = 0;    
+            }
+            else
+            {
+                    // 에러발생
+            }
+
+            break;
+    }    
+}
+
+uint32_t ChkPosiDataChksum(void)
+{
+    uint32_t    PosiDataChksum[2] = {0, 0};
+    uint32_t    i;
+    uint32_t    result = 1;
+
+    for (i = 1 ; i <= 99 ; i++)
+    {
+        PosiDataChksum[LIFT] += POSI_MM[LIFT][i];
+        PosiDataChksum[TRAV1] += POSI_MM[TRAV1][i];
+    }
+    
+    PosiDataChksum[LIFT] &= 0xFFFF;
+    PosiDataChksum[TRAV1] &= 0xFFFF;
+    
+    if (HIMC[LIFT].STATE2.bit.POSI_CHKSUM != PosiDataChksum[LIFT])
+    {
+        FaultRaise(95, 8);      //FLT95-8
+        result = 0;
+    }
+    if (HIMC[TRAV1].STATE2.bit.POSI_CHKSUM != PosiDataChksum[TRAV1])
+    {
+        FaultRaise(95, 9);      //FLT95-9
+        result = 0;
+    }
+    
+    return result;
+}
+
+
+void ChkMailData(void)
+{
+    static uint32_t cntMailChksum[2] = {0,0};
+    static uint32_t cntInitMailRetry[2] = {0,0};
+
+    // H-NET MAIL CHKSUM 확인
+    if (HIMC[LIFT].STATE1.bit.MAIL_CHKSUM != MailChksum[LIFT])
+    {
+        flgMailData[LIFT] = 0;
+        
+        if (HIMC[LIFT].STATE3.bit.INV_RD)
+        {     
+            if (cntInitMailRetry[LIFT] >= 5)
+            {
+                FaultRaise (95, 6);     //FLT95-6 
+                cntInitMailRetry[LIFT] = 0;
+            }
+            if (cntMailChksum[LIFT]++ > 10)
+            {
+                TxMailInvData(LIFT);
+                cntMailChksum[LIFT] = 0;
+                cntInitMailRetry[LIFT]++;
+            }   
+        }
+    }
+    else
+    {
+        flgMailData[LIFT] = 1;
+        cntMailChksum[LIFT] = 0;
+        cntInitMailRetry[LIFT] = 0;
+    }
+    
+    if (HIMC[TRAV1].STATE1.bit.MAIL_CHKSUM != MailChksum[TRAV1])
+    {
+        flgMailData[TRAV1] = 0;
+        
+        if (HIMC[TRAV1].STATE3.bit.INV_RD)
+        {
+            if (cntInitMailRetry[TRAV1] >= 5)
+            {
+                FaultRaise (95, 7);     //FLT95-7
+                cntInitMailRetry[TRAV1] = 0;
+            }
+            if (cntMailChksum[TRAV1]++ > 10)
+            {
+                TxMailInvData(TRAV1);
+                cntMailChksum[TRAV1] = 0;
+                cntInitMailRetry[TRAV1]++;
+            }
+        }
+    }
+    else
+    {
+        flgMailData[TRAV1] = 1;
+        cntMailChksum[TRAV1] = 0;
+        cntInitMailRetry[TRAV1] = 0;
+    }
+}
+
+void ChkDecSensor (void)
+{
+    if ((*pChk_DecFlt) & 1)
+    {
+        if (SC_STATE == ONLINE)
+        {
+#ifdef  __USE_MDX
+            if (abs(MDX61B.STATE2[LIFT].part.SPEED) > (int16_t)((float)SpdSet[LIFT][SS_AT_H].SPEED * 0.9f))
+            {
+                if (ST_LDU) FaultRaise(53, 1);
+                if (ST_LDD) FaultRaise(53, 2);
+            }
+#else
+            if (ST_LDU)
+            {
+                if ((HIMC[LIFT].STATE3.part.SPD_M1) > (int16_t)((float)SpdSet[LIFT][SS_AT_H].SPEED * 0.98f))
+                {
+                    FaultRaise(53,1);   //FLT53-1
+                }
+            }
+            if (ST_LDD)
+            {
+                if ((HIMC[LIFT].STATE3.part.SPD_M1) < (int16_t)(-(float)SpdSet[LIFT][SS_AT_H].SPEED * 0.98f))
+                {
+                    FaultRaise(53,2);   //FLT53-2
+                }
+            }
+        }
+#endif        
+        if (ST_LDU && ST_LDD)   FaultRaise(53,3);       //FLT53-3
+    }
+
+    if ((*pChk_DecFlt) & 2)
+    {
+        if (SC_STATE == ONLINE)
+        {
+#ifdef  __USE_MDX
+            if (abs(MDX61B.STATE2[TRAV1].part.SPEED) > (int16_t)((float)SpdSet[TRAV1][SS_AT_H].SPEED * 0.95f))
+            {
+                if (ST_TDF) FaultRaise(53, 1);
+                if (ST_TDR) FaultRaise(53, 2);
+            }
+#else
+            if (ST_TDF)
+            {
+                if ((HIMC[TRAV1].STATE3.part.SPD_M1) > (int16_t)((float)SpdSet[TRAV1][SS_AT_H].SPEED * 0.98f))
+                {
+                    FaultRaise(54,1);   //FLT54-1
+                }
+            }
+            if (ST_TDR)
+            {
+                if ((HIMC[TRAV1].STATE3.part.SPD_M1) < (int16_t)(-(float)SpdSet[TRAV1][SS_AT_H].SPEED * 0.98f))
+                {
+                    FaultRaise(54,2);   //FLT54-2
+                }
+            }
+        }
+#endif            
+        if (ST_TDF && ST_TDR)   FaultRaise(54,3);       //FLT54-3
+    }
+}
+
+
+void ChkHomeCmd (void)
+{
+    if ((TsData.TsFuncKey.bit.GOHOME && (MCU_DI.bit.TS_ENB || !(*pTsEnb))) || RDC.bit.GoHOME)
+    {
+        RDC.bit.GoHOME = 0;
+        
+        if (LtHomeStep == 0)
+        //if (!HIMC[LIFT].CONTROL1.bit.HOME)
+        {
+#ifdef  DOG_TYPE            
+            HpChk[LIFT] = 0;
+            PosChk[LIFT] = 0;
+#endif            
+            LtHomeStep = 1;     // 승강 원점 확인 동작 
+            SC_STATE = HOME_MODE;
+        }
+      
+        if (TrHomeStep == 0)
+        //if (!HIMC[TRAV1].CONTROL1.bit.HOME)
+        {
+#ifdef  DOG_TYPE         
+            HpChk[TRAV1] = 0;
+            PosChk[TRAV1] = 0;
+#endif            
+            TrHomeStep = 1;     // 주행 원점 확인 동작
+            SC_STATE = HOME_MODE;
+        }
+
+    }
+}
+

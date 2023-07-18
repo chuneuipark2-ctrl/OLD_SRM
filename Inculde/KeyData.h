@@ -1,0 +1,467 @@
+#ifndef _KEYDATA_H_
+#define _KEYDATA_H_
+
+#include    "base.h"
+
+
+/*--------------------------------------------------*/
+/*	Keydata	ID                                      */
+/*--------------------------------------------------*/ 
+/* Define Munu Group ID */
+typedef enum _MENU_GROUP_LIST_
+{
+	MENU_LOGO,	MENU_TOP,   MENU_PW,    // 0, 1, 2
+    MENU_0XX,                           // 3
+    MENU_00X,   MENU_01X,   MENU_02X,   MENU_03X,   MENU_04X,   // 4, 5, 6, 7, 8
+    MENU_05X,                                                   // 9
+    MENU_050,   MENU_051,   MENU_052,   MENU_053,   MENU_054,   MENU_055,   MENU_056,   MENU_057,   MENU_058,   MENU_059,   
+    MENU_06X,   MENU_07X,   MENU_08X,   MENU_09X,               // 20 ~
+    MENU_10X,   MENU_15X,                                       // 24 ~
+    MENU_20X,   MENU_25X,                                       // 26 ~
+    MENU_30X,   MENU_35X,                                       // 28 ~
+    MENU_4XX,   MENU_5XX,                                       // 30 ~
+    MENU_6XX,                                                   // 32 ~
+    MENU_60X,               MENU_61X,   MENU_61Y,   MENU_62X,   MENU_62Y,   MENU_63X,   MENU_63Y,   MENU_64X,   MENU_64Y,
+    MENU_65X,   MENU_65Y,   MENU_66X,   MENU_66Y,   MENU_67X,   MENU_67Y,   MENU_68X,   MENU_68Y,   MENU_69X,   MENU_69Y,   //42 ~ 51
+    MENU_7XX,   MENU_8XX,   MENU_9XX                            // 52 ~
+}	MENU_GROUP_LIST;
+
+
+/* Define Munu Status ID */
+typedef enum _MENU_STATUS_LIST_
+{
+	DISPLAY_LOGO,			DISPLAY_MENU,		DISPLAY_ITEM,		DISPLAY_EDIT	//	0 ~ 3
+}	MENU_STATUS_LIST;
+
+
+typedef enum _MENU_TOP_LIST_
+{
+	ITEM_0XX,   ITEM_10X,   ITEM_15X,   ITEM_20X,   ITEM_25X,   ITEM_30X,   ITEM_35X,   ITEM_4XX,   ITEM_5XX,   ITEM_6XX,
+    ITEM_7XX,   ITEM_8XX,   ITEM_9XX
+}	MENU_TOP_LIST;
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+typedef enum _MENU_0XX_LIST_
+{
+    ITEM_00X,   ITEM_01X,   ITEM_02X,   ITEM_03X,   ITEM_04X,   ITEM_05X,   ITEM_06X,   ITEM_07X,   ITEM_08X,   ITEM_09X
+}	MENU_0XX_LIST;
+
+typedef enum _MENU_6XX_LIST_
+{
+    ITEM_60X,   ITEM_61X,   ITEM_61Y,   ITEM_62X,   ITEM_62Y,   ITEM_63X,   ITEM_63Y,   ITEM_64X,   ITEM_64Y,
+    ITEM_65X,   ITEM_65Y,   ITEM_66X,   ITEM_66Y,   ITEM_67X,   ITEM_67Y,   ITEM_68X,   ITEM_68Y,   ITEM_69X,   ITEM_69Y
+}	MENU_6XX_LIST;
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+typedef enum _MENU_00X_LIST_
+{
+    ITEM_000,   ITEM_001,   ITEM_002,   ITEM_003,   ITEM_004,   ITEM_005,   ITEM_006,   ITEM_007,   ITEM_008,   ITEM_009
+}	MENU_00X_LIST;
+
+typedef enum _MENU_01X_LIST_
+{
+    ITEM_010,   ITEM_011,   ITEM_012,   ITEM_013,   ITEM_014,   ITEM_015,   ITEM_016,   ITEM_017,   ITEM_018,   ITEM_019
+}	MENU_01X_LIST;
+
+typedef enum _MENU_02X_LIST_
+{
+    ITEM_020,   ITEM_021,   ITEM_022,   ITEM_023,   ITEM_024,   ITEM_025,   ITEM_026,   ITEM_027,   ITEM_028,   ITEM_029
+}	MENU_02X_LIST;
+
+typedef enum _MENU_03X_LIST_
+{
+    ITEM_030,   ITEM_031,   ITEM_032,   ITEM_033,   ITEM_034,   ITEM_035,   ITEM_036,   ITEM_037,   ITEM_038,   ITEM_039
+}	MENU_03X_LIST;
+
+typedef enum _MENU_04X_LIST_
+{
+    ITEM_040,   ITEM_041,   ITEM_042,   ITEM_043,   ITEM_044,   ITEM_045,   ITEM_046,   ITEM_047,   ITEM_048,   ITEM_049
+}	MENU_04X_LIST;
+
+typedef enum _MENU_05X_LIST_
+{
+    ITEM_050,   ITEM_051,   ITEM_052,   ITEM_053,   ITEM_054,   ITEM_055,   ITEM_056,   ITEM_057,   ITEM_058,   ITEM_059
+}	MENU_05X_LIST;
+
+typedef enum _MENU_06X_LIST_
+{
+    ITEM_060,   ITEM_061,   ITEM_062,   ITEM_063,   ITEM_064,   ITEM_065,   ITEM_066,   ITEM_067,   ITEM_068,   ITEM_069
+}	MENU_06X_LIST;
+
+typedef enum _MENU_07X_LIST_
+{
+    ITEM_070,   ITEM_071,   ITEM_072,   ITEM_073,   ITEM_074,   ITEM_075,   ITEM_076,   ITEM_077,   ITEM_078,   ITEM_079
+}	MENU_07X_LIST;
+
+typedef enum _MENU_08X_LIST_
+{
+    ITEM_080,   ITEM_081,   ITEM_082,   ITEM_083,   ITEM_084,   ITEM_085,   ITEM_086,   ITEM_087,   ITEM_088,   ITEM_089
+}	MENU_08X_LIST;
+
+typedef enum _MENU_09X_LIST_
+{
+    ITEM_090,   ITEM_091,   ITEM_092,   ITEM_093,   ITEM_094,   ITEM_095,   ITEM_096,   ITEM_097,   ITEM_098,   ITEM_099
+}	MENU_09X_LIST;
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+typedef enum _MENU_10X_LIST_
+{
+    ITEM_100,   ITEM_101,   ITEM_102,   ITEM_103,   ITEM_104,   ITEM_105,   ITEM_106,   ITEM_107,   ITEM_108,   ITEM_109,
+    ITEM_110,   ITEM_111,   ITEM_112,   ITEM_113,   ITEM_114,   ITEM_115,   ITEM_116,   ITEM_117,   ITEM_118,   ITEM_119,
+    ITEM_120,   ITEM_121,   ITEM_122,   ITEM_123,   ITEM_124,   ITEM_125,   ITEM_126,   ITEM_127,   ITEM_128,   ITEM_129,
+    ITEM_130,   ITEM_131,   ITEM_132,   ITEM_133,   ITEM_134,   ITEM_135,   ITEM_136,   ITEM_137,   ITEM_138,   ITEM_139,
+    ITEM_140,   ITEM_141,   ITEM_142,   ITEM_143,   ITEM_144,   ITEM_145,   ITEM_146,   ITEM_147,   ITEM_148,   ITEM_149,
+}	MENU_10X_LIST;   
+
+typedef enum _MENU_15X_LIST_
+{    
+    ITEM_150,   ITEM_151,   ITEM_152,   ITEM_153,   ITEM_154,   ITEM_155,   ITEM_156,   ITEM_157,   ITEM_158,   ITEM_159,
+    ITEM_160,   ITEM_161,   ITEM_162,   ITEM_163,   ITEM_164,   ITEM_165,   ITEM_166,   ITEM_167,   ITEM_168,   ITEM_169,
+    ITEM_170,   ITEM_171,   ITEM_172,   ITEM_173,   ITEM_174,   ITEM_175,   ITEM_176,   ITEM_177,   ITEM_178,   ITEM_179,
+    ITEM_180,   ITEM_181,   ITEM_182,   ITEM_183,   ITEM_184,   ITEM_185,   ITEM_186,   ITEM_187,   ITEM_188,   ITEM_189,
+    ITEM_190,   ITEM_191,   ITEM_192,   ITEM_193,   ITEM_194,   ITEM_195,   ITEM_196,   ITEM_197,   ITEM_198,   ITEM_199
+}	MENU_15X_LIST;
+
+typedef enum _MENU_20X_LIST_
+{
+    ITEM_200,   ITEM_201,   ITEM_202,   ITEM_203,   ITEM_204,   ITEM_205,   ITEM_206,   ITEM_207,   ITEM_208,   ITEM_209,
+    ITEM_210,   ITEM_211,   ITEM_212,   ITEM_213,   ITEM_214,   ITEM_215,   ITEM_216,   ITEM_217,   ITEM_218,   ITEM_219,
+    ITEM_220,   ITEM_221,   ITEM_222,   ITEM_223,   ITEM_224,   ITEM_225,   ITEM_226,   ITEM_227,   ITEM_228,   ITEM_229,
+    ITEM_230,   ITEM_231,   ITEM_232,   ITEM_233,   ITEM_234,   ITEM_235,   ITEM_236,   ITEM_237,   ITEM_238,   ITEM_239,
+    ITEM_240,   ITEM_241,   ITEM_242,   ITEM_243,   ITEM_244,   ITEM_245,   ITEM_246,   ITEM_247,   ITEM_248,   ITEM_249,
+}	MENU_20X_LIST;
+
+typedef enum _MENU_25X_LIST_
+{   
+    ITEM_250,   ITEM_251,   ITEM_252,   ITEM_253,   ITEM_254,   ITEM_255,   ITEM_256,   ITEM_257,   ITEM_258,   ITEM_259,
+    ITEM_260,   ITEM_261,   ITEM_262,   ITEM_263,   ITEM_264,   ITEM_265,   ITEM_266,   ITEM_267,   ITEM_268,   ITEM_269,
+    ITEM_270,   ITEM_271,   ITEM_272,   ITEM_273,   ITEM_274,   ITEM_275,   ITEM_276,   ITEM_277,   ITEM_278,   ITEM_279,
+    ITEM_280,   ITEM_281,   ITEM_282,   ITEM_283,   ITEM_284,   ITEM_285,   ITEM_286,   ITEM_287,   ITEM_288,   ITEM_289,
+    ITEM_290,   ITEM_291,   ITEM_292,   ITEM_293,   ITEM_294,   ITEM_295,   ITEM_296,   ITEM_297,   ITEM_298,   ITEM_299
+}	MENU_25X_LIST;
+
+typedef enum _MENU_30X_LIST_
+{
+    ITEM_300,   ITEM_301,   ITEM_302,   ITEM_303,   ITEM_304,   ITEM_305,   ITEM_306,   ITEM_307,   ITEM_308,   ITEM_309,
+    ITEM_310,   ITEM_311,   ITEM_312,   ITEM_313,   ITEM_314,   ITEM_315,   ITEM_316,   ITEM_317,   ITEM_318,   ITEM_319,
+    ITEM_320,   ITEM_321,   ITEM_322,   ITEM_323,   ITEM_324,   ITEM_325,   ITEM_326,   ITEM_327,   ITEM_328,   ITEM_329,
+    ITEM_330,   ITEM_331,   ITEM_332,   ITEM_333,   ITEM_334,   ITEM_335,   ITEM_336,   ITEM_337,   ITEM_338,   ITEM_339,
+    ITEM_340,   ITEM_341,   ITEM_342,   ITEM_343,   ITEM_344,   ITEM_345,   ITEM_346,   ITEM_347,   ITEM_348,   ITEM_349,
+}	MENU_30X_LIST;
+
+typedef enum _MENU_35X_LIST_
+{    
+    ITEM_350,   ITEM_351,   ITEM_352,   ITEM_353,   ITEM_354,   ITEM_355,   ITEM_356,   ITEM_357,   ITEM_358,   ITEM_359,
+    ITEM_360,   ITEM_361,   ITEM_362,   ITEM_363,   ITEM_364,   ITEM_365,   ITEM_366,   ITEM_367,   ITEM_368,   ITEM_369,
+    ITEM_370,   ITEM_371,   ITEM_372,   ITEM_373,   ITEM_374,   ITEM_375,   ITEM_376,   ITEM_377,   ITEM_378,   ITEM_379,
+    ITEM_380,   ITEM_381,   ITEM_382,   ITEM_383,   ITEM_384,   ITEM_385,   ITEM_386,   ITEM_387,   ITEM_388,   ITEM_389,
+    ITEM_390,   ITEM_391,   ITEM_392,   ITEM_393,   ITEM_394,   ITEM_395,   ITEM_396,   ITEM_397,   ITEM_398,   ITEM_399
+}	MENU_35X_LIST;
+
+typedef enum _MENU_4XX_LIST_
+{
+    ITEM_400,   ITEM_401,   ITEM_402,   ITEM_403,   ITEM_404,   ITEM_405,   ITEM_406,   ITEM_407,   ITEM_408,   ITEM_409,
+    ITEM_410,   ITEM_411,   ITEM_412,   ITEM_413,   ITEM_414,   ITEM_415,   ITEM_416,   ITEM_417,   ITEM_418,   ITEM_419,
+    ITEM_420,   ITEM_421,   ITEM_422,   ITEM_423,   ITEM_424,   ITEM_425,   ITEM_426,   ITEM_427,   ITEM_428,   ITEM_429,
+    ITEM_430,   ITEM_431,   ITEM_432,   ITEM_433,   ITEM_434,   ITEM_435,   ITEM_436,   ITEM_437,   ITEM_438,   ITEM_439,
+    ITEM_440,   ITEM_441,   ITEM_442,   ITEM_443,   ITEM_444,   ITEM_445,   ITEM_446,   ITEM_447,   ITEM_448,   ITEM_449,
+    ITEM_450,   ITEM_451,   ITEM_452,   ITEM_453,   ITEM_454,   ITEM_455,   ITEM_456,   ITEM_457,   ITEM_458,   ITEM_459,
+    ITEM_460,   ITEM_461,   ITEM_462,   ITEM_463,   ITEM_464,   ITEM_465,   ITEM_466,   ITEM_467,   ITEM_468,   ITEM_469,
+    ITEM_470,   ITEM_471,   ITEM_472,   ITEM_473,   ITEM_474,   ITEM_475,   ITEM_476,   ITEM_477,   ITEM_478,   ITEM_479,
+    ITEM_480,   ITEM_481,   ITEM_482,   ITEM_483,   ITEM_484,   ITEM_485,   ITEM_486,   ITEM_487,   ITEM_488,   ITEM_489,
+    ITEM_490,   ITEM_491,   ITEM_492,   ITEM_493,   ITEM_494,   ITEM_495,   ITEM_496,   ITEM_497,   ITEM_498,   ITEM_499
+}	MENU_4XX_LIST;
+
+typedef enum _MENU_5XX_LIST_
+{
+    ITEM_500,   ITEM_501,   ITEM_502,   ITEM_503,   ITEM_504,   ITEM_505,   ITEM_506,   ITEM_507,   ITEM_508,   ITEM_509,
+    ITEM_510,   ITEM_511,   ITEM_512,   ITEM_513,   ITEM_514,   ITEM_515,   ITEM_516,   ITEM_517,   ITEM_518,   ITEM_519,
+    ITEM_520,   ITEM_521,   ITEM_522,   ITEM_523,   ITEM_524,   ITEM_525,   ITEM_526,   ITEM_527,   ITEM_528,   ITEM_529,
+    ITEM_530,   ITEM_531,   ITEM_532,   ITEM_533,   ITEM_534,   ITEM_535,   ITEM_536,   ITEM_537,   ITEM_538,   ITEM_539,
+    ITEM_540,   ITEM_541,   ITEM_542,   ITEM_543,   ITEM_544,   ITEM_545,   ITEM_546,   ITEM_547,   ITEM_548,   ITEM_549,
+    ITEM_550,   ITEM_551,   ITEM_552,   ITEM_553,   ITEM_554,   ITEM_555,   ITEM_556,   ITEM_557,   ITEM_558,   ITEM_559,
+    ITEM_560,   ITEM_561,   ITEM_562,   ITEM_563,   ITEM_564,   ITEM_565,   ITEM_566,   ITEM_567,   ITEM_568,   ITEM_569,
+    ITEM_570,   ITEM_571,   ITEM_572,   ITEM_573,   ITEM_574,   ITEM_575,   ITEM_576,   ITEM_577,   ITEM_578,   ITEM_579,
+    ITEM_580,   ITEM_581,   ITEM_582,   ITEM_583,   ITEM_584,   ITEM_585,   ITEM_586,   ITEM_587,   ITEM_588,   ITEM_589,
+    ITEM_590,   ITEM_591,   ITEM_592,   ITEM_593,   ITEM_594,   ITEM_595,   ITEM_596,   ITEM_597,   ITEM_598,   ITEM_599
+}	MENU_5XX_LIST;
+
+typedef enum _MENU_60X_LIST_
+{
+    ITEM_600,   ITEM_601,   ITEM_602,   ITEM_603,   ITEM_604,   ITEM_605,   ITEM_606,   ITEM_607,   ITEM_608,   ITEM_609
+}	MENU_60X_LIST;
+
+typedef enum _MENU_61X_LIST_
+{
+    ITEM_610,   ITEM_611,   ITEM_612,   ITEM_613,   ITEM_614,
+}	MENU_61X_LIST;
+
+typedef enum _MENU_61Y_LIST_
+{
+    ITEM_615,   ITEM_616,   ITEM_617,   ITEM_618,   ITEM_619
+}	MENU_61Y_LIST;
+
+typedef enum _MENU_62X_LIST_
+{
+    ITEM_620,   ITEM_621,   ITEM_622,   ITEM_623,   ITEM_624,
+}	MENU_62X_LIST;
+
+typedef enum _MENU_62Y_LIST_
+{
+    ITEM_625,   ITEM_626,   ITEM_627,   ITEM_628,   ITEM_629
+}	MENU_62Y_LIST;
+
+typedef enum _MENU_63X_LIST_
+{
+    ITEM_630,   ITEM_631,   ITEM_632,   ITEM_633,   ITEM_634,
+}	MENU_63X_LIST;
+
+typedef enum _MENU_63Y_LIST_
+{
+    ITEM_635,   ITEM_636,   ITEM_637,   ITEM_638,   ITEM_639
+}	MENU_63Y_LIST;
+
+typedef enum _MENU_64X_LIST_
+{
+    ITEM_640,   ITEM_641,   ITEM_642,   ITEM_643,   ITEM_644,
+}	MENU_64X_LIST;
+
+typedef enum _MENU_64Y_LIST_
+{
+    ITEM_645,   ITEM_646,   ITEM_647,   ITEM_648,   ITEM_649
+}	MENU_64Y_LIST;
+
+typedef enum _MENU_65X_LIST_
+{
+    ITEM_650,   ITEM_651,   ITEM_652,   ITEM_653,   ITEM_654,
+}	MENU_65X_LIST;
+
+typedef enum _MENU_65Y_LIST_
+{
+    ITEM_655,   ITEM_656,   ITEM_657,   ITEM_658,   ITEM_659
+}	MENU_65Y_LIST;
+
+typedef enum _MENU_66X_LIST_
+{
+    ITEM_660,   ITEM_661,   ITEM_662,   ITEM_663,   ITEM_664,
+}	MENU_66X_LIST;
+
+typedef enum _MENU_66Y_LIST_
+{
+    ITEM_665,   ITEM_666,   ITEM_667,   ITEM_668,   ITEM_669
+}	MENU_66Y_LIST;
+
+typedef enum _MENU_67X_LIST_
+{
+    ITEM_670,   ITEM_671,   ITEM_672,   ITEM_673,   ITEM_674,
+}	MENU_67X_LIST;
+
+typedef enum _MENU_67Y_LIST_
+{
+    ITEM_675,   ITEM_676,   ITEM_677,   ITEM_678,   ITEM_679
+}	MENU_67Y_LIST;
+
+typedef enum _MENU_68X_LIST_
+{
+    ITEM_680,   ITEM_681,   ITEM_682,   ITEM_683,   ITEM_684,
+}	MENU_68X_LIST;
+
+typedef enum _MENU_68Y_LIST_
+{
+    ITEM_685,   ITEM_686,   ITEM_687,   ITEM_688,   ITEM_689
+}	MENU_68Y_LIST;
+
+typedef enum _MENU_69X_LIST_
+{
+    ITEM_690,   ITEM_691,   ITEM_692,   ITEM_693,   ITEM_694,
+}	MENU_69X_LIST;
+
+typedef enum _MENU_69Y_LIST_
+{
+    ITEM_695,   ITEM_696,   ITEM_697,   ITEM_698,   ITEM_699
+}	MENU_69Y_LIST;
+
+typedef enum _MENU_7XX_LIST_
+{
+    ITEM_700,   ITEM_701,   ITEM_702,   ITEM_703,   ITEM_704,   ITEM_705,   ITEM_706,   ITEM_707,   ITEM_708,   ITEM_709,
+    ITEM_710,   ITEM_711,   ITEM_712,   ITEM_713,   ITEM_714,   ITEM_715,   ITEM_716,   ITEM_717,   ITEM_718,   ITEM_719,
+    ITEM_720,   ITEM_721,   ITEM_722,   ITEM_723,   ITEM_724,   ITEM_725,   ITEM_726,   ITEM_727,   ITEM_728,   ITEM_729,
+    ITEM_730,   ITEM_731,   ITEM_732,   ITEM_733,   ITEM_734,   ITEM_735,   ITEM_736,   ITEM_737,   ITEM_738,   ITEM_739,
+    ITEM_740,   ITEM_741,   ITEM_742,   ITEM_743,   ITEM_744,   ITEM_745,   ITEM_746,   ITEM_747,   ITEM_748,   ITEM_749,
+    ITEM_750,   ITEM_751,   ITEM_752,   ITEM_753,   ITEM_754,   ITEM_755,   ITEM_756,   ITEM_757,   ITEM_758,   ITEM_759,
+    ITEM_760,   ITEM_761,   ITEM_762,   ITEM_763,   ITEM_764,   ITEM_765,   ITEM_766,   ITEM_767,   ITEM_768,   ITEM_769,
+    ITEM_770,   ITEM_771,   ITEM_772,   ITEM_773,   ITEM_774,   ITEM_775,   ITEM_776,   ITEM_777,   ITEM_778,   ITEM_779,
+    ITEM_780,   ITEM_781,   ITEM_782,   ITEM_783,   ITEM_784,   ITEM_785,   ITEM_786,   ITEM_787,   ITEM_788,   ITEM_789,
+    ITEM_790,   ITEM_791,   ITEM_792,   ITEM_793,   ITEM_794,   ITEM_795,   ITEM_796,   ITEM_797,   ITEM_798,   ITEM_799
+}	MENU_7XX_LIST;
+
+typedef enum _MENU_8XX_LIST_
+{
+    ITEM_800,   ITEM_801,   ITEM_802,   ITEM_803,   ITEM_804,   ITEM_805,   ITEM_806,   ITEM_807,   ITEM_808,   ITEM_809,
+    ITEM_810,   ITEM_811,   ITEM_812,   ITEM_813,   ITEM_814,   ITEM_815,   ITEM_816,   ITEM_817,   ITEM_818,   ITEM_819,
+    ITEM_820,   ITEM_821,   ITEM_822,   ITEM_823,   ITEM_824,   ITEM_825,   ITEM_826,   ITEM_827,   ITEM_828,   ITEM_829,
+    ITEM_830,   ITEM_831,   ITEM_832,   ITEM_833,   ITEM_834,   ITEM_835,   ITEM_836,   ITEM_837,   ITEM_838,   ITEM_839,
+    ITEM_840,   ITEM_841,   ITEM_842,   ITEM_843,   ITEM_844,   ITEM_845,   ITEM_846,   ITEM_847,   ITEM_848,   ITEM_849,
+    ITEM_850,   ITEM_851,   ITEM_852,   ITEM_853,   ITEM_854,   ITEM_855,   ITEM_856,   ITEM_857,   ITEM_858,   ITEM_859,
+    ITEM_860,   ITEM_861,   ITEM_862,   ITEM_863,   ITEM_864,   ITEM_865,   ITEM_866,   ITEM_867,   ITEM_868,   ITEM_869,
+    ITEM_870,   ITEM_871,   ITEM_872,   ITEM_873,   ITEM_874,   ITEM_875,   ITEM_876,   ITEM_877,   ITEM_878,   ITEM_879,
+    ITEM_880,   ITEM_881,   ITEM_882,   ITEM_883,   ITEM_884,   ITEM_885,   ITEM_886,   ITEM_887,   ITEM_888,   ITEM_889,
+    ITEM_890,   ITEM_891,   ITEM_892,   ITEM_893,   ITEM_894,   ITEM_895,   ITEM_896,   ITEM_897,   ITEM_898,   ITEM_899
+}	MENU_8XX_LIST;
+
+typedef enum _MENU_9XX_LIST_
+{
+    ITEM_900,   ITEM_901,   ITEM_902,   ITEM_903,   ITEM_904,   ITEM_905,   ITEM_906,   ITEM_907,   ITEM_908,   ITEM_909,
+    ITEM_910,   ITEM_911,   ITEM_912,   ITEM_913,   ITEM_914,   ITEM_915,   ITEM_916,   ITEM_917,   ITEM_918,   ITEM_919,
+    ITEM_920,   ITEM_921,   ITEM_922,   ITEM_923,   ITEM_924,   ITEM_925,   ITEM_926,   ITEM_927,   ITEM_928,   ITEM_929,
+    ITEM_930,   ITEM_931,   ITEM_932,   ITEM_933,   ITEM_934,   ITEM_935,   ITEM_936,   ITEM_937,   ITEM_938,   ITEM_939,
+    ITEM_940,   ITEM_941,   ITEM_942,   ITEM_943,   ITEM_944,   ITEM_945,   ITEM_946,   ITEM_947,   ITEM_948,   ITEM_949,
+    ITEM_950,   ITEM_951,   ITEM_952,   ITEM_953,   ITEM_954,   ITEM_955,   ITEM_956,   ITEM_957,   ITEM_958,   ITEM_959,
+    ITEM_960,   ITEM_961,   ITEM_962,   ITEM_963,   ITEM_964,   ITEM_965,   ITEM_966,   ITEM_967,   ITEM_968,   ITEM_969,
+    ITEM_970,   ITEM_971,   ITEM_972,   ITEM_973,   ITEM_974,   ITEM_975,   ITEM_976,   ITEM_977,   ITEM_978,   ITEM_979,
+    ITEM_980,   ITEM_981,   ITEM_982,   ITEM_983,   ITEM_984,   ITEM_985,   ITEM_986,   ITEM_987,   ITEM_988,   ITEM_989,
+    ITEM_990,   ITEM_991,   ITEM_992,   ITEM_993,   ITEM_994,   ITEM_995,   ITEM_996,   ITEM_997,   ITEM_998,   ITEM_999
+}	MENU_9XX_LIST;
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+/* Menu Item Max Value */
+#define	LOGO_ITEM_MAX					0				
+
+#define	TOP_ITEM_MAX				    ITEM_9XX
+#define	MENU_0XX_ITEM_MAX			    ITEM_09X
+#define	MENU_00X_ITEM_MAX			    ITEM_009
+#define	MENU_01X_ITEM_MAX			    ITEM_019
+#define	MENU_02X_ITEM_MAX			    ITEM_029
+#define	MENU_03X_ITEM_MAX			    ITEM_039
+#define	MENU_04X_ITEM_MAX			    ITEM_049
+#define	MENU_05X_ITEM_MAX			    ITEM_059
+#define	MENU_050_059_ITEM_MAX           (25)
+#define	MENU_06X_ITEM_MAX			    ITEM_069
+#define	MENU_07X_ITEM_MAX			    ITEM_079
+#define	MENU_08X_ITEM_MAX			    ITEM_089
+#define	MENU_09X_ITEM_MAX			    ITEM_099
+#define	MENU_10X_ITEM_MAX               ITEM_149
+#define	MENU_15X_ITEM_MAX               ITEM_199  
+#define	MENU_20X_ITEM_MAX               ITEM_249
+#define	MENU_25X_ITEM_MAX               ITEM_299 
+#define	MENU_30X_ITEM_MAX               ITEM_349 
+#define	MENU_35X_ITEM_MAX               ITEM_399 
+#define	MENU_4XX_ITEM_MAX               ITEM_499 
+#define	MENU_5XX_ITEM_MAX               ITEM_599 
+#define	MENU_6XX_ITEM_MAX               ITEM_69Y
+#define	MENU_60X_ITEM_MAX			    ITEM_609
+#define	MENU_61X_ITEM_MAX				ITEM_614
+#define	MENU_61Y_ITEM_MAX				ITEM_619
+#define	MENU_62X_ITEM_MAX				ITEM_624
+#define	MENU_62Y_ITEM_MAX				ITEM_629
+#define	MENU_63X_ITEM_MAX				ITEM_634
+#define	MENU_63Y_ITEM_MAX				ITEM_639
+#define	MENU_64X_ITEM_MAX				ITEM_644
+#define	MENU_64Y_ITEM_MAX				ITEM_649
+#define	MENU_65X_ITEM_MAX				ITEM_654
+#define	MENU_65Y_ITEM_MAX				ITEM_659
+#define	MENU_66X_ITEM_MAX				ITEM_664
+#define	MENU_66Y_ITEM_MAX				ITEM_669
+#define	MENU_67X_ITEM_MAX				ITEM_674
+#define	MENU_67Y_ITEM_MAX				ITEM_679
+#define	MENU_68X_ITEM_MAX				ITEM_684
+#define	MENU_68Y_ITEM_MAX				ITEM_689
+#define	MENU_69X_ITEM_MAX				ITEM_694
+#define	MENU_69Y_ITEM_MAX				ITEM_699
+#define	MENU_7XX_ITEM_MAX               ITEM_799
+#define	MENU_8XX_ITEM_MAX               ITEM_899 
+#define	MENU_9XX_ITEM_MAX               ITEM_999 
+
+#define	PASSWORD_ITEM_MAX				0
+
+/* Menu Item Start */
+#define	MENU_10X_ITEM_START			    0
+#define	MENU_15X_ITEM_START		        (MENU_10X_ITEM_START + MENU_10X_ITEM_MAX + 1)
+#define	MENU_20X_ITEM_START		        (MENU_15X_ITEM_START + MENU_15X_ITEM_MAX + 1)
+#define	MENU_25X_ITEM_START		        (MENU_20X_ITEM_START + MENU_20X_ITEM_MAX + 1)
+#define	MENU_30X_ITEM_START				(MENU_25X_ITEM_START + MENU_25X_ITEM_MAX + 1)
+#define	MENU_35X_ITEM_START				(MENU_30X_ITEM_START + MENU_30X_ITEM_MAX + 1)
+#define	MENU_4XX_ITEM_START		        (MENU_35X_ITEM_START + MENU_35X_ITEM_MAX + 1)
+#define	MENU_5XX_ITEM_START				(MENU_4XX_ITEM_START + MENU_4XX_ITEM_MAX + 1)
+#define	MENU_60X_ITEM_START		        (MENU_5XX_ITEM_START + MENU_5XX_ITEM_MAX + 1)
+#define	MENU_61X_ITEM_START		        (MENU_60X_ITEM_START + MENU_60X_ITEM_MAX + 1)
+#define	MENU_61Y_ITEM_START		        (MENU_61X_ITEM_START + MENU_61X_ITEM_MAX + 1)
+#define	MENU_62X_ITEM_START		        (MENU_61Y_ITEM_START + MENU_61Y_ITEM_MAX + 1)
+#define	MENU_62Y_ITEM_START		        (MENU_62X_ITEM_START + MENU_62X_ITEM_MAX + 1)
+#define	MENU_63X_ITEM_START		        (MENU_62Y_ITEM_START + MENU_62Y_ITEM_MAX + 1)
+#define	MENU_63Y_ITEM_START		        (MENU_63X_ITEM_START + MENU_63X_ITEM_MAX + 1)
+#define	MENU_64X_ITEM_START		        (MENU_63Y_ITEM_START + MENU_63Y_ITEM_MAX + 1)
+#define	MENU_64Y_ITEM_START		        (MENU_64X_ITEM_START + MENU_64X_ITEM_MAX + 1)
+#define	MENU_65X_ITEM_START		        (MENU_64Y_ITEM_START + MENU_64Y_ITEM_MAX + 1)
+#define	MENU_65Y_ITEM_START		        (MENU_65X_ITEM_START + MENU_65X_ITEM_MAX + 1)
+#define	MENU_66X_ITEM_START		        (MENU_65Y_ITEM_START + MENU_65Y_ITEM_MAX + 1)
+#define	MENU_66Y_ITEM_START		        (MENU_66X_ITEM_START + MENU_66X_ITEM_MAX + 1)
+#define	MENU_67X_ITEM_START		        (MENU_66Y_ITEM_START + MENU_66Y_ITEM_MAX + 1)
+#define	MENU_67Y_ITEM_START		        (MENU_67X_ITEM_START + MENU_67X_ITEM_MAX + 1)
+#define	MENU_68X_ITEM_START		        (MENU_67Y_ITEM_START + MENU_67Y_ITEM_MAX + 1)
+#define	MENU_68Y_ITEM_START		        (MENU_68X_ITEM_START + MENU_68X_ITEM_MAX + 1)
+#define	MENU_69X_ITEM_START		        (MENU_68Y_ITEM_START + MENU_68Y_ITEM_MAX + 1)
+#define	MENU_69Y_ITEM_START		        (MENU_69X_ITEM_START + MENU_69X_ITEM_MAX + 1)
+#define MENU_7XX_ITEM_START				(MENU_69Y_ITEM_START + MENU_69Y_ITEM_MAX + 1)
+#define MENU_8XX_ITEM_START				(MENU_7XX_ITEM_START + MENU_7XX_ITEM_MAX + 1)
+#define MENU_9XX_ITEM_START				(MENU_8XX_ITEM_START + MENU_8XX_ITEM_MAX + 1)
+
+#define	TOTAL_ITEM_MAX					(MENU_9XX_ITEM_START + MENU_9XX_ITEM_MAX)   //899
+#define	ITEM_LIMIT_MAX					MENU_9XX
+
+
+#define ERROR_START                     5000
+#define MACADDR_START                   8000
+//#define VERSION_START						0x02FE
+
+
+/* Define Display Mode */
+typedef enum _DISPLAY_MODE_LIST_
+{
+	D_NUM,		    D_ONOFF,	D_DAC,	    D_MAX,	    D_MOTOR,
+	D_ERROR,	    D_VER,		D_LOGO,	    D_MENU,	    D_IO,
+	D_PROJECT,      D_RACK,     D_STBPS,    D_TIME,     D_SPROMINIT,
+    D_FKTYPE,       D_SENMSK,   D_STNTYPE,  D_ITL,      D_EXE,
+    D_SETUPMODE,    D_TSCOM,    D_HNETFLT,  D_PDT,      D_LTTR,
+    D_ABTYPE,       D_USB,      D_CTLTYPE,  D_PROJ,     D_CALB,
+    D_FOKLR,        D_MDXINIT,  D_ETHADDR,	D_SRACK, D_GCPSTOP,	D_TESTMODE,	D_EXFLTOPT, D_FKCONTROL, D_FKINV,	D_DSEN, D_PARA, D_OFFSET
+}	DISPLAY_MODE_LIST;
+
+
+typedef struct {
+    int32_t		Min;
+    int32_t		Max;
+    int32_t		Value;
+    int		    Point;
+    int		    DisplayType;
+    char	*pStringAddress;
+} ItemType;
+
+extern  volatile	ItemType	*pItem;
+extern 	ItemType	LogoList[];
+extern 	ItemType	TopList[];
+extern  ItemType    MENU_0XX_List[];
+extern  ItemType    MENU_00X_List[], MENU_01X_List[], MENU_02X_List[], MENU_03X_List[], MENU_04X_List[];
+extern  ItemType    MENU_05X_List[], MENU_06X_List[], MENU_07X_List[], MENU_08X_List[], MENU_09X_List[];
+extern  ItemType    MENU_10X_List[], MENU_15X_List[]; 
+extern  ItemType    MENU_20X_List[], MENU_25X_List[]; 
+extern  ItemType    MENU_30X_List[], MENU_35X_List[]; 
+extern  ItemType    MENU_4XX_List[], MENU_5XX_List[];
+extern  ItemType    MENU_6XX_List[];
+extern  ItemType    MENU_60X_List[], MENU_61X_List[], MENU_61Y_List[], MENU_62X_List[], MENU_62Y_List[];
+extern  ItemType    MENU_63X_List[], MENU_63Y_List[], MENU_64X_List[], MENU_64Y_List[], MENU_65X_List[], MENU_65Y_List[];
+extern  ItemType    MENU_66X_List[], MENU_66Y_List[], MENU_67X_List[], MENU_67Y_List[], MENU_68X_List[], MENU_68Y_List[];
+extern  ItemType    MENU_69X_List[], MENU_69Y_List[];
+extern  ItemType    MENU_75X_List[], MENU_76X_List[], MENU_77X_List[], MENU_78X_List[], MENU_79X_List[];
+extern  ItemType    MENU_7XX_List[], MENU_8XX_List[], MENU_9XX_List[];
+
+extern  uint32_t    ItemLimit[];
+
+#endif
+
+

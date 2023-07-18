@@ -1,0 +1,5 @@
+-c --cpu Cortex-M4.fp -D__MICROLIB -g -O0 --apcs=interwork --split_sections -I..\Inculde -I..\Libraries\STM32F4xx_StdPeriph_Driver\inc -I..\Source\modbus\include -I..\Libraries\STM32_USB_HOST_Library\Core\inc -I..\Libraries\STM32_USB_HOST_Library\Class\MSC\inc -I..\Source\USB_Host_Examples\MSC\inc -I..\Util\fat_fs\inc -I..\Libraries\STM32_USB_OTG_Driver\inc -I..\Libraries\STM32F4x7_ETH_Driver\inc -I..\Util\lwip-1.4.1\src\include -I..\Source\httpserver\inc -I..\Util\lwip-1.4.1\port\STM32F4x7 -I..\Util\lwip-1.4.1\src\include\ipv4 -I..\Util\lwip-1.4.1\port\STM32F4x7\Standalone -I..\Source\udp_echo_client\inc --C99 
+-I D:\keil\ARM\RV31\INC 
+-I D:\keil\ARM\CMSIS\Include 
+-I D:\keil\ARM\Inc\ST\STM32F4xx 
+-DUSE_STDPERIPH_DRIVER -DSTM32F40_41xxx -DARM_MATH_CM4 -DUSE_USB_OTG_FS -D__USE_MDX -D__USE_MDX_FK -D__USE_IAP -o "..\keymenu.o" --omf_browse "..\keymenu.crf" --depend "..\keymenu.d" "..\Source\KeyMenu.c"

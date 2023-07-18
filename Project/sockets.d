@@ -1,0 +1,9 @@
+sockets.o: ..\Util\lwip-1.4.1\src\api\sockets.c
+sockets.o: ..\Util\lwip-1.4.1\src\include\lwip/opt.h
+sockets.o: ..\Source\httpserver\inc\lwipopts.h
+sockets.o: ..\Util\lwip-1.4.1\src\include\lwip/debug.h
+sockets.o: ..\Util\lwip-1.4.1\src\include\lwip/arch.h
+sockets.o: ..\Util\lwip-1.4.1\port\STM32F4x7\arch/cc.h
+sockets.o: ..\Util\lwip-1.4.1\port\STM32F4x7\arch/cpu.h
+sockets.o: ..\Util\lwip-1.4.1\src\include\lwip/opt.h
+sockets.o: D:\keil\ARM\ARMCC\bin\..\include\stdio.h

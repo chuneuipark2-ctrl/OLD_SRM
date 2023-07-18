@@ -1,0 +1,10 @@
+sys.o: ..\Util\lwip-1.4.1\src\core\sys.c
+sys.o: ..\Util\lwip-1.4.1\src\include\lwip/opt.h
+sys.o: ..\Source\httpserver\inc\lwipopts.h
+sys.o: ..\Util\lwip-1.4.1\src\include\lwip/debug.h
+sys.o: ..\Util\lwip-1.4.1\src\include\lwip/arch.h
+sys.o: ..\Util\lwip-1.4.1\port\STM32F4x7\arch/cc.h
+sys.o: ..\Util\lwip-1.4.1\port\STM32F4x7\arch/cpu.h
+sys.o: ..\Util\lwip-1.4.1\src\include\lwip/opt.h
+sys.o: D:\keil\ARM\ARMCC\bin\..\include\stdio.h
+sys.o: ..\Util\lwip-1.4.1\src\include\lwip/sys.h

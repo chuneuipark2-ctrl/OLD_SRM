@@ -1,0 +1,9 @@
+dns.o: ..\Util\lwip-1.4.1\src\core\dns.c
+dns.o: ..\Util\lwip-1.4.1\src\include\lwip/opt.h
+dns.o: ..\Source\httpserver\inc\lwipopts.h
+dns.o: ..\Util\lwip-1.4.1\src\include\lwip/debug.h
+dns.o: ..\Util\lwip-1.4.1\src\include\lwip/arch.h
+dns.o: ..\Util\lwip-1.4.1\port\STM32F4x7\arch/cc.h
+dns.o: ..\Util\lwip-1.4.1\port\STM32F4x7\arch/cpu.h
+dns.o: ..\Util\lwip-1.4.1\src\include\lwip/opt.h
+dns.o: D:\keil\ARM\ARMCC\bin\..\include\stdio.h

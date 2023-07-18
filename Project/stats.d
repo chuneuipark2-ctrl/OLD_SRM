@@ -1,0 +1,9 @@
+stats.o: ..\Util\lwip-1.4.1\src\core\stats.c
+stats.o: ..\Util\lwip-1.4.1\src\include\lwip/opt.h
+stats.o: ..\Source\httpserver\inc\lwipopts.h
+stats.o: ..\Util\lwip-1.4.1\src\include\lwip/debug.h
+stats.o: ..\Util\lwip-1.4.1\src\include\lwip/arch.h
+stats.o: ..\Util\lwip-1.4.1\port\STM32F4x7\arch/cc.h
+stats.o: ..\Util\lwip-1.4.1\port\STM32F4x7\arch/cpu.h
+stats.o: ..\Util\lwip-1.4.1\src\include\lwip/opt.h
+stats.o: D:\keil\ARM\ARMCC\bin\..\include\stdio.h

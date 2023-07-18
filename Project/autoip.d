@@ -1,0 +1,9 @@
+autoip.o: ..\Util\lwip-1.4.1\src\core\ipv4\autoip.c
+autoip.o: ..\Util\lwip-1.4.1\src\include\lwip/opt.h
+autoip.o: ..\Source\httpserver\inc\lwipopts.h
+autoip.o: ..\Util\lwip-1.4.1\src\include\lwip/debug.h
+autoip.o: ..\Util\lwip-1.4.1\src\include\lwip/arch.h
+autoip.o: ..\Util\lwip-1.4.1\port\STM32F4x7\arch/cc.h
+autoip.o: ..\Util\lwip-1.4.1\port\STM32F4x7\arch/cpu.h
+autoip.o: ..\Util\lwip-1.4.1\src\include\lwip/opt.h
+autoip.o: D:\keil\ARM\ARMCC\bin\..\include\stdio.h

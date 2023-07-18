@@ -1,0 +1,10 @@
+..\def.o: ..\Util\lwip-1.4.1\src\core\def.c
+..\def.o: ..\Util\lwip-1.4.1\src\include\lwip/opt.h
+..\def.o: ..\Source\httpserver\inc\lwipopts.h
+..\def.o: ..\Util\lwip-1.4.1\src\include\lwip/debug.h
+..\def.o: ..\Util\lwip-1.4.1\src\include\lwip/arch.h
+..\def.o: ..\Util\lwip-1.4.1\port\STM32F4x7\arch/cc.h
+..\def.o: ..\Util\lwip-1.4.1\port\STM32F4x7\arch/cpu.h
+..\def.o: ..\Util\lwip-1.4.1\src\include\lwip/opt.h
+..\def.o: D:\keil\ARM\ARMCC\bin\..\include\stdio.h
+..\def.o: ..\Util\lwip-1.4.1\src\include\lwip/def.h

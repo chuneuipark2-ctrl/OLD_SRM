@@ -1,0 +1,10 @@
+netdb.o: ..\Util\lwip-1.4.1\src\api\netdb.c
+netdb.o: ..\Util\lwip-1.4.1\src\include\lwip/netdb.h
+netdb.o: ..\Util\lwip-1.4.1\src\include\lwip/opt.h
+netdb.o: ..\Source\httpserver\inc\lwipopts.h
+netdb.o: ..\Util\lwip-1.4.1\src\include\lwip/debug.h
+netdb.o: ..\Util\lwip-1.4.1\src\include\lwip/arch.h
+netdb.o: ..\Util\lwip-1.4.1\port\STM32F4x7\arch/cc.h
+netdb.o: ..\Util\lwip-1.4.1\port\STM32F4x7\arch/cpu.h
+netdb.o: ..\Util\lwip-1.4.1\src\include\lwip/opt.h
+netdb.o: D:\keil\ARM\ARMCC\bin\..\include\stdio.h

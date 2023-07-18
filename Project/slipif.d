@@ -1,0 +1,15 @@
+slipif.o: ..\Util\lwip-1.4.1\src\netif\slipif.c
+slipif.o: ..\Util\lwip-1.4.1\src\include\netif/slipif.h
+slipif.o: ..\Util\lwip-1.4.1\src\include\lwip/opt.h
+slipif.o: ..\Source\httpserver\inc\lwipopts.h
+slipif.o: ..\Util\lwip-1.4.1\src\include\lwip/debug.h
+slipif.o: ..\Util\lwip-1.4.1\src\include\lwip/arch.h
+slipif.o: ..\Util\lwip-1.4.1\port\STM32F4x7\arch/cc.h
+slipif.o: ..\Util\lwip-1.4.1\port\STM32F4x7\arch/cpu.h
+slipif.o: ..\Util\lwip-1.4.1\src\include\lwip/opt.h
+slipif.o: D:\keil\ARM\ARMCC\bin\..\include\stdio.h
+slipif.o: ..\Util\lwip-1.4.1\src\include\lwip/netif.h
+slipif.o: ..\Util\lwip-1.4.1\src\include\lwip/err.h
+slipif.o: ..\Util\lwip-1.4.1\src\include\ipv4\lwip/ip_addr.h
+slipif.o: ..\Util\lwip-1.4.1\src\include\lwip/def.h
+slipif.o: ..\Util\lwip-1.4.1\src\include\lwip/pbuf.h
