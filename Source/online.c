@@ -109,7 +109,7 @@ Proc_TypeDef    TestInstruction[MAX_TEST_NUM][4] = {  {1,0,2, 4, 2,1,   2,0,2, 3
 uint16_t makeRow(void)
 {
 	uint16_t tempRow;
-	switch (*pflg_FkType & 0x6)
+	switch (*pflg_FkType & 0x6) //포크타입 플래그의 값이 0x06이면 ==> 
 	{
 		case    0 :     // SD FORK TYPE
 		case	1:		//	SD SINGLE

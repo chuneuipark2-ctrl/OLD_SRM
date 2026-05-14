@@ -254,7 +254,7 @@ void InitCAN2(void)
 }
 
 #ifdef  __USE_MDX  
-void Init_RxMes(CanRxMsg *RxMessage)
+void Init_RxMes(CanRxMsg* RxMessage) //RxMessage 초기화
 {
   uint8_t ubCounter = 0;
 
@@ -275,7 +275,7 @@ uint32_t PdoReadAccess(uint32_t index, uint32_t ID)
     uint32_t    temp = 0;
     uint32_t    result = 0;
     
-    Init_RxMes(&RxMessage);
+	Init_RxMes(&RxMessage);// RxMessage 초기화
     
     TxMessage.StdId = 0x600 + ID;                                // SDO 
     TxMessage.Data[0] = 0x40;                                   // read

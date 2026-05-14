@@ -1,38 +1,48 @@
 #include "base.h"
 #include <stdlib.h>
 
-MANCMD_TypeDef      ManCmd;
-MANCMD_TypeDef      OldManCmd;
-MANCMD_TypeDef      ChkManCmd;
-MANCMD_TypeDef      NewManCmd;
-MANCMD_TypeDef      OnManCmd;
-MANCMD_TypeDef      OffManCmd;
+MANCMD_TypeDef      ManCmd; //수동운전 명령
+MANCMD_TypeDef      OldManCmd; // 예전수동운전 명령
+MANCMD_TypeDef      ChkManCmd; // 쳌메뉴얼명령
+MANCMD_TypeDef      NewManCmd; // 새로운 메뉴얼명령
+MANCMD_TypeDef      OnManCmd; // 메뉴얼이 켜져있는지 여부
+MANCMD_TypeDef      OffManCmd; // 메뉴얼이 꺼져있는지 여부
 
-int32_t FkOutUpPosMm;
-int32_t FkOutDnPosMm;
+int32_t FkOutUpPosMm; //포크를뻗었을때 상승위치일떄 몇미리?
+int32_t FkOutDnPosMm; //포크를뻗었을떄 아래위치 몇미리?
 
     //uint32_t flgTrPosOut = 0;
     //uint32_t flgTrPosStop = 0;
     //uint32_t flgLtPosOut = 0;
     //uint32_t flgLtPosStop = 0;
     
-int32_t GcpManuCmd;
+int32_t GcpManuCmd; // 지상반 수동운전 명령 변수
 uint32_t Temp_FK_MODE = 0,IniFkMode = 0;//RHS180712
 uint32_t  _Temp_FK_MODE_; //RHS190810
 uint16_t cannotMoveFk;
+
+
+
+
+
+
 void ManualHandler (void)
 {
-	uint32_t	temp;
+	uint32_t	temp; //32_t는 4바이트다 임시변수
 	
-    GcpManuCmd = 0;
+    GcpManuCmd = 0; //지상반 수동명령인지 보는 변수로 보여짐. 초기값 0세팅
     
   
 	/////////
 	if(*pLift_UpPosMm_VRT)       // 인코더 센서 FAULT 사용
-	{		
-		if (MCU_DI.bit.KEY_AUTO && !MCU_DI.bit.KEY_INSP)    // 자동
+		// 승강 업포지션 버라이언트 포크일때 높이 주소값 반환 
+        // *pLift_UpPosMm_VRT이 1 일때 포크 높이 주소값이 들어있다고 판단하여 사용, 0이면 기존방식으로 동작
+	    // 아마도 엔코더 센서 fault를 사용한다고 하면 1이고, 엔코더 센서 fault를 사용하지 않겟다고 하면 0인듯
+
+    {		
+		if (MCU_DI.bit.KEY_AUTO && !MCU_DI.bit.KEY_INSP)    // 자동, mci di 비트중 key_auto로 돌아가져있을떄, mcu di.bit.key가 메뉴얼 모드가 아닐때를 동시에봄
 		{
-			if (RHS1.bit.ManuSel)      // 지상반 KEY MANU r
+			if (RHS1.bit.ManuSel)      // 지상반 KEY MANU 
 			{
 				temp = SCCmd & 0xFFF;
 				GcpManuCmd = 1;
