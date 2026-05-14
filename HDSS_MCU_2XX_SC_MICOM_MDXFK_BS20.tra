@@ -143,7 +143,7 @@
 ### ADS-LD Output File: '..\HDSS_MCU_2XX_SC_MICOM_MDXFK_BS20.axf'
 ### ADS-LD Command File: '..\HDSS_MCU_2XX_SC_MICOM_MDXFK_BS20.lnp'
 ### Checking for dirty Components...
-### Creating CmdFile '..\HDSS_MCU_2XX_SC_MICOM_MDXFK_BS20.lnp', Handle=0x00000B10
+### Creating CmdFile '..\HDSS_MCU_2XX_SC_MICOM_MDXFK_BS20.lnp', Handle=0x000009C8
 ### Writing '.lnp' file
 ### ADS-LD Command file '..\HDSS_MCU_2XX_SC_MICOM_MDXFK_BS20.lnp' is ready.
 ### ADS-LD: About to start ADS-LD Thread.

@@ -81,7 +81,7 @@ void ManualHandler (void)
 		{
 			if (MCU_DI.bit.TS_ENB || !(*pTsEnb)) 
 			{
-				temp = (uint32_t)TsData.TsCmd.all & 0xFFF;
+				temp = (uint32_t)TsData.TsCmd.all & 0xFFF;          // 터치스크린 키상태 로드
 			}
 			else
 			{
@@ -211,7 +211,6 @@ void ManualHandler (void)
 			
 		default	:
 			ManCmd.part.MOVEKEY = 0;
-		
 			break;
 	}
     
@@ -906,7 +905,12 @@ void LtManualOperation (void)
         _INV_LIFT_STOP_ = 1;
         _INV_LIFT_START_ = 1;
     }
+    else{
+        //SpdData[LIFT].SPEED = 0;        // 231211 ksh  버튼 예외 Else 조건 추가
+    }
 
+    
+    
     if (NewManCmd.part.MOVEKEY == 0)
     {
         SpdData[LIFT].SPEED = 0;     
@@ -1290,6 +1294,9 @@ void LtManualOperation2 (void)
         SpdData[LIFT] = SpdSet[LIFT][SS_HOME2];
         _INV_LIFT_STOP_ = 1;
     }
+    else{
+        //SpdData[LIFT].SPEED = 0;        // 231211 ksh  버튼 예외 Else 조건 추가
+    }
     
     if (NewManCmd.part.MOVEKEY == 0)
     {
@@ -1517,6 +1524,9 @@ void LtManualOperation3 (void)
        
         _INV_LIFT_STOP_ = 1;
         _INV_LIFT_START_ = 1;
+    }
+    else{
+        //SpdData[LIFT].SPEED = 0;        // 231211 ksh  버튼 예외 Else 조건 추가
     }
     
    
@@ -2501,7 +2511,7 @@ void ManualOperation_SetupMode (void)
 #endif
 }
 
-void FkManualOperation(void)
+void FkManualOperation(void)            // 포크 수동 동작
 {
     uint32_t i;
     uint32_t    flgStnFkOk = 0;
@@ -2961,7 +2971,7 @@ void FkManualOperation(void)
 #ifdef  __USE_STMC      
     else if (OnManCmd.bit.FK1R && (-FK1STRK_R_P < Fk1LPC))
 #else
-    else if (OnManCmd.bit.FK1R && !ST_FER1)
+    else if (OnManCmd.bit.FK1R && !ST_FER1)                             // 우측 끝 위치 아닌지 확인
 #endif
     {
         if ((!flg_ForcedMode) && (SC_STATE != SETUP_MODE))     // 일반 모드
@@ -2973,7 +2983,7 @@ void FkManualOperation(void)
 			}
 			/*else if((Temp_FK_MODE == 1) && *pLift_UpPosMm_VRT && (flg_LRack_level & 0x2))	// Half + High위치
 				return;*/
-            if ((!flg_LUPos && !flg_LDPos) || !flg_TPos)
+            if ((!flg_LUPos && !flg_LDPos) || !flg_TPos)            //주행정위치 아니거나, 상위치/하위치 아닐경우
 			{
 				cannotMoveFk = 31;
                 return;
@@ -2996,7 +3006,7 @@ void FkManualOperation(void)
 				cannotMoveFk = 34;
                 return;          
 			}				
-            if (ST_FCL1 && ST_FCR1)
+            if (ST_FCL1 && ST_FCR1)     // 포크 센터 상태
             {
 				if(*pLift_UpPosMm_VRT)
 				{
@@ -3085,7 +3095,7 @@ void FkManualOperation(void)
 									}
 								}
 							}
-							else if((Temp_FK_MODE == 0)/*!TsData.TsCmd.bit.FKMODE*/)//FULL MODE
+							else if((Temp_FK_MODE == 0) /*!TsData.TsCmd.bit.FKMODE*/)//FULL MODE
 							{
 							   if (flg_LUPos && ST_DSTRR1)
 							   {
@@ -3106,7 +3116,7 @@ void FkManualOperation(void)
 				{	cannotMoveFk = 39;
                     return;
 				}
-                if (flg_LStn && flg_TStn)
+                if (flg_LStn && flg_TStn)       // 주행/승강 스테이션 정위치
                 {
                     flgStnFkOk = 0;
                         

@@ -166,15 +166,15 @@ void udp_echoclient_connect(void)
     if (ETH_upcb == NULL)
     {
         ETH_upcb = udp_new();
-				*pEthPort = 6000; // test				
-        ETH_upcb->local_port = *pEthPort;
+				//*pEthPort = 6000; // test				
+        //ETH_upcb->local_port = *pEthPort;
     }   
         
     if (ETH_upcb != NULL)
     {
 				IP4_ADDR(&ipaddr, IP_ADDR0, IP_ADDR1, IP_ADDR2, IP_ADDR3);
 				ETH_upcb->local_ip = ipaddr;
-        IP4_ADDR(&DestIPaddr, DEST_IP_ADDR0, DEST_IP_ADDR1, DEST_IP_ADDR2, DEST_IP_ADDR3);
+                IP4_ADDR(&DestIPaddr, DEST_IP_ADDR0, DEST_IP_ADDR1, DEST_IP_ADDR2, DEST_IP_ADDR3);
 				ETH_upcb->remote_ip = DestIPaddr;
 				//ETH_upcb->remote_port = *pEthPort;
 				//err = udp_connect(ETH_upcb, &DestIPaddr, *pEthPort);

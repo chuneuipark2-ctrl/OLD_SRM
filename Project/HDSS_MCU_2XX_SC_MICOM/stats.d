@@ -1,0 +1,9 @@
+.\HDSS_MCU_2XX_SC_MICOM\stats.o: ..\Util\lwip-1.4.1\src\core\stats.c
+.\HDSS_MCU_2XX_SC_MICOM\stats.o: ..\Util\lwip-1.4.1\src\include\lwip/opt.h
+.\HDSS_MCU_2XX_SC_MICOM\stats.o: ..\Source\httpserver\inc\lwipopts.h
+.\HDSS_MCU_2XX_SC_MICOM\stats.o: ..\Util\lwip-1.4.1\src\include\lwip/debug.h
+.\HDSS_MCU_2XX_SC_MICOM\stats.o: ..\Util\lwip-1.4.1\src\include\lwip/arch.h
+.\HDSS_MCU_2XX_SC_MICOM\stats.o: ..\Util\lwip-1.4.1\port\STM32F4x7\arch/cc.h
+.\HDSS_MCU_2XX_SC_MICOM\stats.o: ..\Util\lwip-1.4.1\port\STM32F4x7\arch/cpu.h
+.\HDSS_MCU_2XX_SC_MICOM\stats.o: ..\Util\lwip-1.4.1\src\include\lwip/opt.h
+.\HDSS_MCU_2XX_SC_MICOM\stats.o: C:\Keil\ARM\ARMCC\bin\..\include\stdio.h

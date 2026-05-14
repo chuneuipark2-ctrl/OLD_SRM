@@ -1,0 +1,3 @@
+# Visual Studio / MSBuild local state (often file-locked; not for version control)
+.vs/
+**/.vs/

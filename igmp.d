@@ -1,9 +1,0 @@
-..\igmp.o: ..\Util\lwip-1.4.1\src\core\ipv4\igmp.c
-..\igmp.o: ..\Util\lwip-1.4.1\src\include\lwip/opt.h
-..\igmp.o: ..\Source\httpserver\inc\lwipopts.h
-..\igmp.o: ..\Util\lwip-1.4.1\src\include\lwip/debug.h
-..\igmp.o: ..\Util\lwip-1.4.1\src\include\lwip/arch.h
-..\igmp.o: ..\Util\lwip-1.4.1\port\STM32F4x7\arch/cc.h
-..\igmp.o: ..\Util\lwip-1.4.1\port\STM32F4x7\arch/cpu.h
-..\igmp.o: ..\Util\lwip-1.4.1\src\include\lwip/opt.h
-..\igmp.o: D:\keil\ARM\ARMCC\bin\..\include\stdio.h

@@ -362,7 +362,7 @@ typedef union
     #ifdef __USE_MDX_FK       
         // CN18
 //        uint16_t    PRDY        : 1;    // MX8        //RHS190828
-        uint16_t    INCLFLT        : 1;    // MX8
+        uint16_t    INCLFLT        : 1;    // MX8       // 231205 INCLFLT -> GOV
         uint16_t    MX9         : 1;    // MX9      //CJ제일제장 광모뎀 차단 PNP타입
         uint16_t    LST         : 1;    // MX10
         uint16_t    TST         : 1;    // MX11

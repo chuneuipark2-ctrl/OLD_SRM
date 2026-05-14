@@ -1871,9 +1871,13 @@ WriteStringXY(0,1,"POS1:");
 				//Version BM16 : 포크 동작 테스트 RHS221024
 				//Version BM17 : 승강 수동동작 리미트, 금지랙 추가 RHS221124
 				//Version BM18 : 트윈포크의 스테이션 명령 처리 수정 RHS221202
+                //Version BS20 : MoviC Modbus TCP 통신 적용 프로그램 ksh
+                // Version BS21: ITEM 304 Fork1 Jerk Time 추가
+                // Version BS22: ITEM 313 포크 센터 정지 딜레이 추가  - 효과없음
+                // Version BS23: 포크 수동 버튼 OFF 시 Stop/Enable 끄기
                 case ITEM_049:
-                    WriteStringXY(0, 1, " VERSION : BS20     ");
-                    WriteStringXY(0, 2, " DATE : 230517      ");
+                    WriteStringXY(0, 1, " VERSION : BS23     ");
+                    WriteStringXY(0, 2, " DATE : 240702      ");
                     //WriteStringXY(0, 3, "                    ");
 					
                     if(*pSelfTestMode){
@@ -1939,8 +1943,15 @@ WriteStringXY(0,1,"POS1:");
                     if (Comm_State & 0x20)    		printf("|");    else    printf("_");
                     if (Comm_State & 0x40)      	printf("|");    else    printf("_");
                     if (Comm_State & 0x80)      	printf("|");    else    printf("_");				
-
                     break;
+                case ITEM_060:                                                                      // 231211 ksh  승강 - 수동조작 에러 모니터링 기능 추가
+					WriteStringXY(0,1,"LIFT ACC  :");
+                    printf("%4d/%4d", MDX61B.CONTROL2[LIFT].part.ACC_MSEC, MDX61B.CONTROL2[LIFT].part.DEC_MSEC);
+					WriteStringXY(0,2,"MAN BTN ST: "); 
+                    printf("%08x", NewManCmd.part.MOVEKEY);
+                    WriteStringXY(0,3,"MD/AP/RP/ST: ");
+                    printf("%01d %01d %01d %01d", _INV_LIFT_MODESEL_,_INV_LIFT_STOP_,_INV_LIFT_RPDSTOP_,_INV_LIFT_START_);
+					break;
                 }
             break;
     }
@@ -3566,12 +3577,23 @@ int16_t    LCD_KeyMenu (uint32_t KeyInput)
                     //FltSubCode = MDX61B.STATE1[TRAV1].bit.INVST;
 					//FltSubCode = MDX61B.STATE3[TRAV1].part.MAIN_ERRCODE;
 					//if(FltSubCode == 0)	return 0;
-                    if(MDX61B.STATE3[TRAV1].part.MAIN_ERRCODE == 0)	return 0;
+//                     if(MDX61B.STATE3[TRAV1].part.MAIN_ERRCODE == 0){
+//                         if(MDX61B.STATE3[TRAV1].part.SUB_ERRCODE == 0){
+//                           if(MDX61B.STATE3[TRAV1].part.FB_ERRCODE == 0){
+//                               LCD_Update = 1;
+//                                 break;
+//                           }
+//                         }
+//                     }
 					
 					if(FltSubCode > 100)
 						FltSubCode = ((MDX61B.STATE3[TRAV1].part.MAIN_ERRCODE)*1000 + MDX61B.STATE3[TRAV1].part.SUB_ERRCODE);
 					else
 						FltSubCode = ((MDX61B.STATE3[TRAV1].part.MAIN_ERRCODE)*100 + MDX61B.STATE3[TRAV1].part.SUB_ERRCODE);
+                    
+                    if(FltSubCode == 0){  // SW Error code    231108 ksh
+                        //FltSubCode = 99;
+                    }
 					
 					FaultState[0][1] = FltSubCode;
 					FaultState[0][11] = MDX61B.STATE3[TRAV1].part.SUB_ERRCODE;
@@ -3584,13 +3606,20 @@ int16_t    LCD_KeyMenu (uint32_t KeyInput)
                 if (_INV_LIFT_ERR_)
                 {
                     //FltSubCode = MDX61B.STATE1[LIFT].bit.INVST;
-                    if(MDX61B.STATE3[LIFT].part.MAIN_ERRCODE == 0)	return 0;
+//                     if(MDX61B.STATE3[LIFT].part.MAIN_ERRCODE == 0){
+//                         LCD_Update = 1;
+//                         break;
+//                     }
 					
 					if(FltSubCode > 100)
 						FltSubCode = ((MDX61B.STATE3[LIFT].part.MAIN_ERRCODE)*1000 + MDX61B.STATE3[LIFT].part.SUB_ERRCODE);
 					else
 						FltSubCode = ((MDX61B.STATE3[LIFT].part.MAIN_ERRCODE)*100 + MDX61B.STATE3[LIFT].part.SUB_ERRCODE);
 					
+                    if(FltSubCode == 0){  // SW Error code    231108 ksh
+                        //FltSubCode = 99;
+                    }
+                    
 					FaultState[0][1] = FltSubCode;
 					FaultState[0][11] = MDX61B.STATE3[LIFT].part.SUB_ERRCODE;
 					FaultState[0][12] = MDX61B.STATE3[LIFT].part.FB_ERRCODE;
@@ -3604,12 +3633,19 @@ int16_t    LCD_KeyMenu (uint32_t KeyInput)
                 {
 //					FltSubCode = MDX61B.STATE3[FORK1].part.MAIN_ERRCODE;
 //					if(FltSubCode == 0)	return 0;
-					if(MDX61B.STATE3[FORK1].part.MAIN_ERRCODE == 0)	return 0;
+// 					if(MDX61B.STATE3[FORK1].part.MAIN_ERRCODE == 0){
+//                         LCD_Update = 1;
+//                         break;
+//                     }
 					
 					if(FltSubCode > 100)
 						FltSubCode = ((MDX61B.STATE3[FORK1].part.MAIN_ERRCODE)*1000 + MDX61B.STATE3[FORK1].part.SUB_ERRCODE);
 					else
 						FltSubCode = ((MDX61B.STATE3[FORK1].part.MAIN_ERRCODE)*100 + MDX61B.STATE3[FORK1].part.SUB_ERRCODE);
+                    
+                    if(FltSubCode == 0){  // SW Error code  231108 ksh
+                        //FltSubCode = 99;
+                    }
 					
                     FaultState[0][1] = FltSubCode;
 					FaultState[0][11] = MDX61B.STATE3[FORK1].part.SUB_ERRCODE;
@@ -3648,6 +3684,7 @@ int16_t    LCD_KeyMenu (uint32_t KeyInput)
             //	NewError + OldError -> Sprom Save
             ERROR_Get();
         }
+        
 	}
 	
     

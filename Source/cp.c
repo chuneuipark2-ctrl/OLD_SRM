@@ -373,7 +373,7 @@ void timer_2ms (void)
 #ifdef __USE_MDX_FK
     MdxFkProc();
 #endif*/
-	if(!*pFK_ENC_CTRL)		//RHS230102   엔코더 타입
+	if(!*pFK_ENC_CTRL)		//RHS230102  ITEM_340(HHT:FORK DATA 41) -> 0 = 엔코더 타입  1 = DOG STOP
 		ForkProc_Mdx();
 	else if(*pFK_ENC_CTRL == 1)     //도크 타입
 		MdxFkProc();
@@ -480,6 +480,8 @@ void timer_2ms (void)
 				if(cntRTR++ >= *_cntRTFR_)		{FaultRaise(10, 2);}                                      // FLT10-2
 			}
 			else	cntRTR = 0;
+            
+            
 
             if ((*pLmtSwFlt) & 0x1)    // LIFT
             {
@@ -517,11 +519,11 @@ void timer_2ms (void)
 					if(Cnt_GOOD4++ > *_cntGDHFR_)	   	    		{FaultRaise(21, 4);}    //FLT21-4
 				}
 				else	Cnt_GOOD4 = 0;
-				if (ST_GDHHL1){
+				if (ST_GDHL1){
 					if(Cnt_GOOD5++ > *_cntGDHFR_)					{FaultRaise(21, 5);}    //FLT21-5
 				}
 				else	Cnt_GOOD5 = 0;
-                if (ST_GDHHR1){
+                if (ST_GDHR1){
 					if(Cnt_GOOD6++ > *_cntGDHFR_)					{FaultRaise(21, 6);}    //FLT21-6
 				}
                 else	Cnt_GOOD6 = 0;
@@ -560,7 +562,6 @@ void timer_2ms (void)
 						{
 							if(cntFOKR1++ >= *_cntFOKLR_)		{FaultRaise(20, 14);}		//FLT20-14
 						}						
-						
 						else	cntFOKR1 = 0;
                         if (ST_GWL1e)
 						{                           
@@ -939,7 +940,7 @@ void timer_10ms (void)
             {
                 //RHS210610	if (_INV_LIFT_MTSEL_ == 1)      //hsh180706
                 {                    
-                    if (*pCtrlType[LIFT] == 1)
+                    if (*pCtrlType[LIFT] == 1)          // Pos Sen Type
                     {
                         _INV_LIFT_MODESEL_ = LIFT_AUTO_MODE;
                         LtManualOperation3();
@@ -1473,60 +1474,60 @@ void timer_200ms (void)
         flg4Sec = 1;
 	}
 		
-        if(!b_TouchConnected){
-			tsReConnCount ++;   // 1sec
-			if(tsReConnCount > 10){
-				tsReConnCount = 0;
-                tcp_touchclient_connect(502);		//RHS220424	
-			}
-		}
+    if(!b_TouchConnected){
+        tsReConnCount ++;   // 1sec
+        if(tsReConnCount > 10){
+            tsReConnCount = 0;
+            tcp_touchclient_connect(502);		//RHS220424	
+        }
+    }
+    else{
+        if(touchclient_pcb->state == CLOSED){
+            b_TouchConnected = false;
+            b_TouchSentComplete = false;
+        }
         else{
-            if(touchclient_pcb->state == CLOSED){
-                b_TouchConnected = false;
-                b_TouchSentComplete = false;
-            }
-            else{
-                if(!b_TouchSentComplete && touchclient_pcb->state == ESTABLISHED){			// 220919 _ 전송 후 recv 대기 타이밍 설정
-					n_TouchRecvDelay ++;   //  count to sec
-					if(n_TouchRecvDelay == 10){
-						//n_TouchRecvDelay = 0;
-						//tcp_touchclient_connection_close();
-					}
-				}
-                else if(touchclient_pcb->state == CLOSE_WAIT){
-                    tcp_touchclient_connection_close();
+            if(!b_TouchSentComplete && touchclient_pcb->state == ESTABLISHED){			// 220919 _ 전송 후 recv 대기 타이밍 설정
+                n_TouchRecvDelay ++;   //  count to sec
+                if(n_TouchRecvDelay == 10){
+                    //n_TouchRecvDelay = 0;
+                    //tcp_touchclient_connection_close();
                 }
             }
-		}
-        
-		// Modbus Tcp Connect
-		if(!b_Connected){
-			tcpReConnCount ++;   // 1sec
-			if(tcpReConnCount > 10){
-				tcpReConnCount = 0;
-                tcp_echoclient_connect(502);		//RHS220424	
-			}
-		}
-		else{
-            if(echoclient_pcb->state == CLOSED){
-                //n_closeConnectCnt += 1;
-                b_Connected = false;
-                b_SentComplete = false;
+            else if(touchclient_pcb->state == CLOSE_WAIT){
+                tcp_touchclient_connection_close();
             }
-            else{
-                if(!b_SentComplete && echoclient_pcb->state == ESTABLISHED){
-                    n_recvDelay ++;   //  count to sec
-                    if(n_recvDelay == 2){  // 400ms
-                        //n_recvDelay = 0;
-                        //tcp_echoclient_connection_close();
-                        FaultRaise(93, 30);     // FLT93-00          Connection Timeout - 1s
-                        //ModbusSendProc();      // 재전송
-                    }
-                }
-                else if(echoclient_pcb->state == CLOSE_WAIT){
-                    tcp_echoclient_connection_close();
+        }
+    }
+    
+    // Modbus Tcp Connect
+    if(!b_Connected){
+        tcpReConnCount ++;   // 1sec
+        if(tcpReConnCount > 10){
+            tcpReConnCount = 0;
+            tcp_echoclient_connect(502);		//RHS220424	
+        }
+    }
+    else{
+        if(echoclient_pcb->state == CLOSED){
+            //n_closeConnectCnt += 1;
+            b_Connected = false;
+            b_SentComplete = false;
+        }
+        else{
+            if(!b_SentComplete && echoclient_pcb->state == ESTABLISHED){
+                n_recvDelay ++;   //  count to sec
+                if(n_recvDelay == 2){  // 400ms
+                    //n_recvDelay = 0;
+                    //tcp_echoclient_connection_close();
+                    //FaultRaise(93, 30);     // FLT93-30          Connection Timeout - 1s  shk 240621 제거
+                    //ModbusSendProc();      // 재전송
                 }
             }
+            else if(echoclient_pcb->state == CLOSE_WAIT){
+                tcp_echoclient_connection_close();
+            }
+        }
 // 				if(!b_SentComplete){			// 220919 _ 전송 후 recv 대기 타이밍 설정
 // 					n_recvDelay ++;   //  count to sec
 // 					
@@ -1545,8 +1546,7 @@ void timer_200ms (void)
 // 						//ModbusSendProc(0,0);      // Modbus Poll Test
 // 						//n_recvDelay = 0;
 // 				}
-		}
-		
+    }	
     
     // 터치스크린 연결해제시
 #ifndef __BD_TEST_
@@ -2027,7 +2027,7 @@ void timer_200ms (void)
     /*if (*pFK_ENC_CTRL == 1)
     {
         if (!HpChkFk && (FK_STATE == FK_IDLE) && ST_FCL1 && ST_FCR1 && (Fk1EncPos & 3))
-            HpChkFk = 1;
+            HpChkFk = 1;  // comment
         
         if (HpChkFk && (FK_STATE == FK_IDLE))
         {
@@ -3108,6 +3108,10 @@ void UpdateTsdata (void)
     TsData.IOSTAT3.bit.DSTR2 = ST_DSTR2;
     TsData.IOSTAT3.bit.FOKL1 = ST_FOKL1;
 	TsData.IOSTAT3.bit.FOKR1 = ST_FOKR1;
+    
+    // 231116 ksh GDHHL GDHHR 추가
+    TsData.IOSTAT3.bit.GDHL1 = ST_GDHL1;
+    TsData.IOSTAT3.bit.GDHR1 = ST_GDHR1;
 	
     TsData.STAT0.bit.GOXH1 = ST_GOXH1;
     
@@ -3204,6 +3208,10 @@ void UpdateTsdata (void)
 	//RHS210510
 	TsData.IOSTAT8.bit.FORK1L = (ST_GWL1 || ST_FOKL1);
 	TsData.IOSTAT8.bit.FORK1R = (ST_GWR1 || ST_FOKR1);
+    
+    //ksh 231117
+	TsData.IOSTAT8.bit.FORK2L = (ST_GWL2 || ST_FOKL2);
+	TsData.IOSTAT8.bit.FORK2R = (ST_GWR2 || ST_FOKR2);
     
     TsData.STAT1.bit.Error = flg_FAULT;
     TsData.ERRCODE = FltCode;
@@ -3338,6 +3346,8 @@ void UpdateTsdata (void)
 void UpdateSpdset (void)
 {
     float fDecMM[2][4];
+    
+    
 
 #ifdef  __USE_MDX    
 
@@ -3849,10 +3859,13 @@ void UpdateSpdset (void)
 	SpdSet[FORK1][SS_HOME1].CODE = SS_HOME1;
     SpdSet[FORK1][SS_HOME1].SPEED = MENU_30X_List[ITEM_320].Value;
     SpdSet[FORK1][SS_HOME1].fACC = (float)MENU_30X_List[ITEM_302].Value * 0.01f;
-    SpdSet[FORK1][SS_HOME1].fDEC = 1;//(float)MENU_30X_List[ITEM_303].Value * 0.01f;
+    SpdSet[FORK1][SS_HOME1].fDEC = (float)MENU_30X_List[ITEM_303].Value * 0.01f;  // 1   240622 Shk
     SpdSet[FORK1][SS_HOME1].ACC_MSEC = (uint32_t)(fMpm3000[FORK] / 60.f / SpdSet[FORK1][SS_HOME1].fACC * 1000.f);      //[msec]
     SpdSet[FORK1][SS_HOME1].DEC_MSEC = (uint32_t)(fMpm3000[FORK] / 60.f / SpdSet[FORK1][SS_HOME1].fDEC * 1000.f);      //[msec]
-    SpdSet[FORK1][SS_HOME1].fJT = 0.01;//(float)MENU_30X_List[ITEM_304].Value * 0.01f;
+    SpdSet[FORK1][SS_HOME1].fJT = (float)MENU_30X_List[ITEM_304].Value * 0.01f;   // 0.01f 240622 shk
+    
+    
+    //SpdData[FORK1].fJT = (float)MENU_30X_List[ITEM_304].Value; // 240621 shk
 
 
 //////////////////////
@@ -4571,14 +4584,14 @@ void ChkTrDecSenDec (void)
 {
     if (ST_TDF)
     {
-        if ((_INV_TRAV1_STESPD1_) > (int16_t)((float)SpdSet[TRAV1][SS_AT_H].SPEED * 0.95f))
+        if ((_INV_TRAV1_STESPD1_) > (int16_t)((float)SpdSet[TRAV1][SS_AT_H].SPEED * 0.95f))     // 전진 중 전진감속 센서가 감지 되었는데. 현재속도가 > 설정속도 * 0.95 보다 클 때  홈복귀 속도로 동작
         {
             SpdData[TRAV1].SPEED = SpdSet[TRAV1][SS_HOME2].SPEED;
         }
     }
     if (ST_TDR)
     {
-        if ((_INV_TRAV1_STESPD1_) < (int16_t)(-(float)SpdSet[TRAV1][SS_AT_H].SPEED * 0.95f))
+        if ((_INV_TRAV1_STESPD1_) < (int16_t)(-(float)SpdSet[TRAV1][SS_AT_H].SPEED * 0.95f))    // 후진 중 후진감속 센서가 감지 되었는데. 현재속도가 > 설정속도 * 0.95 보다 클 때  홈복귀 속도로 동작
         {
             SpdData[TRAV1].SPEED = SpdSet[TRAV1][SS_HOME2].SPEED;
         }

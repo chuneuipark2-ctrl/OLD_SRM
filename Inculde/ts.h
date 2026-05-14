@@ -178,7 +178,7 @@ union STAT0Reg		//hsh171016
     	unsigned short int  FH2L	    :1;		// FK2 좌 HALF
         unsigned short int  FH2R		:1;		// FK2 우 HALF
 
-		unsigned short int  GOXH1		:1;		// FK2 우 HALF
+		unsigned short int  GOXH1		:1;		// 2종 화물유무
         unsigned short int  STNP		:1;		// 스테이션 작업 표시       //RHS181123
 		unsigned short int  LIFTRACKLV 	:2;		// varient type 랙 High level 	
 		
@@ -202,7 +202,7 @@ union STAT1Reg
     	unsigned short int  FK1R		:1;		// No.1 오른쪽 위치
     	unsigned short int  FK2L		:1;		// No.2 왼쪽 위치
     	unsigned short int  FK2R		:1;		// No.2 오른쪽 위치   
-			
+
     	unsigned short int  OnLine		:1;		// Crane On-line
     	unsigned short int  Request		:1;		// Crane request
     	unsigned short int  Error		:1;		// Crane Error
@@ -230,7 +230,7 @@ union STAT2Reg
     	unsigned short int  Fk1C			:1;		// 포크 No.1 - 중심 정위치
     	unsigned short int  Fk1R			:1;		// 포크 No.1 - 우측 정위치
     	unsigned short int  LTCHKHOME		:1;		// 승강 원점 확인
-			
+		
     	unsigned short int  Fk2L		  	:1;		// 포크 No.2 - 좌 정위치
     	unsigned short int  Fk2C			:1;		// 포크 No.2 - 중심 정위치
     	unsigned short int  Fk2R			:1;		// 포크 No.2 - 우측 정위치
@@ -333,8 +333,8 @@ union IOSTAT3Reg
     	unsigned short int  GDHRL2	        :1;		// 포크 No.2 화물 세로폭이탈(뒤, 좌)
     	unsigned short int  GDHRR2	        :1;		// 포크 No.2 화물 세로폭이탈(뒤, 우)
 			
-    	unsigned short int  GDHHL1          :1;		// 화물 높이 이탈(좌)
-    	unsigned short int  GDHHR1          :1;		// 화물 높이 이탈(우)
+    	unsigned short int  GDHL1          :1;		// 화물 높이 이탈(좌)
+    	unsigned short int  GDHR1          :1;		// 화물 높이 이탈(우)
     	unsigned short int  GOXH1		    :1;		// 포크 No.1 화물 높이 감지
     	unsigned short int  GOXH2	        :1;		// 포크 No.2 화물 높이 감지
 			
@@ -365,7 +365,7 @@ union IOSTAT4Reg
     	unsigned short int  FER1              	:1;		// FORK END1(우)
     	unsigned short int  FCL1		:1;		// FORK CENTER1(좌)
     	unsigned short int  FCR1	        :1;		// FORK CENTER1(우)
-			
+		
     	unsigned short int  FEL2		:1;		// FORK END2(좌)
     	unsigned short int  FER2		:1;		// FORK END2(우)
     	unsigned short int  FCL2		:1;		// FORK CENTER2(좌)
@@ -469,24 +469,26 @@ union IOSTAT8Reg
     unsigned short int    all;          //18
     struct
     {
-    	unsigned short int  FML1			:1;		// 포크1 H(왼)
-    	unsigned short int  FMR1			:1;		// 포크1 H(오)
-    	unsigned short int  FML2			:1;		// 포크2 H(왼)
-    	unsigned short int  FMR2			:1;		// 포크2 H(오)
+    	unsigned short int  FML1			:1;		// 포크1 H(왼)         18.0
+    	unsigned short int  FMR1			:1;		// 포크1 H(오)         18.1
+    	unsigned short int  FML2			:1;		// 포크2 H(왼)         18.2
+    	unsigned short int  FMR2			:1;		// 포크2 H(오)         18.3
 			
-        unsigned short int  DSTLR1			:1;		// 이중입고(왼)
-        unsigned short int  DSTRR1			:1;		// 이중입고(오)
-        unsigned short int  ODSTL1			:1;		// 이중입고(왼) 
-        unsigned short int  ODSTR1			:1;		// 이중입고(오)
+        unsigned short int  DSTLR1			:1;		// 이중입고(왼)      18.4
+        unsigned short int  DSTRR1			:1;		// 이중입고(오)      18.5
+        unsigned short int  ODSTL1			:1;		// 이중입고(왼)      18.6
+        unsigned short int  ODSTR1			:1;		// 이중입고(오)      18.7
 
         unsigned short int  DSTLR2			:1;		// 이중입고(왼)
         unsigned short int  DSTRR2			:1;		// 이중입고(오)
         unsigned short int  ODSTL2			:1;		// 이중입고(왼) 
         unsigned short int  ODSTR2			:1;		// 이중입고(오)
 	
-		unsigned short int  FORK1L			:1;		// 포크1좌측위치 
-        unsigned short int  FORK1R			:1;		// 포크1우측위치
-    	unsigned short int  rsvd			:2;		// reserved    	
+		unsigned short int  FORK1L			:1;		// 포크1좌측위치      18.12
+        unsigned short int  FORK1R			:1;		// 포크1우측위치      18.13
+        unsigned short int  FORK2L			:1;		// 포크2좌측위치      18.14       231117 ksh 추가
+        unsigned short int  FORK2R			:1;		// 포크2우측위치      18.15
+    	//unsigned short int  rsvd			:2;		// reserved    	
       }bit;
 };
 
@@ -512,6 +514,8 @@ union ERRSTATReg
     unsigned short int    all;          //
 };
 
+
+// Modbus Rtu Mapping
 typedef struct
 {
     unsigned short int          dummy;              //00
@@ -530,7 +534,7 @@ typedef struct
     unsigned short int          FK1ERR;             //21
     unsigned short int          FK2ERR;             //22
     unsigned short int          ERRCODE;            //23
-    unsigned short int          ROW;                //24
+    unsigned short int          ROW;                //24        // 231117 ksh RBL 안넣어주는것 같은데.
     unsigned short int          BAY;                //25
     unsigned short int          LEV;                //26
     union    STAT2Reg	        STAT2;              //27

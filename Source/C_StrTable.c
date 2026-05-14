@@ -132,7 +132,7 @@ char pStrITEM_057[]			=		{"ITEM_057      "};
 char pStrITEM_058[]			=		{"ITEM_058      "};
 char pStrITEM_059[]			=		{"ITEM_059      "};
 
-char pStrITEM_060[]			=		{"ITEM_060      "};
+char pStrITEM_060[]			=		{"LIFT INV MON      "};     // ksh SEW MONITOR  TEST
 char pStrITEM_061[]			=		{"ITEM_061      "};
 char pStrITEM_062[]			=		{"ITEM_062      "};
 char pStrITEM_063[]			=		{"ITEM_063      "};
@@ -224,7 +224,7 @@ char pStrITEM_143[]			=		{"FK OUT GWL/R FLT "};
 char pStrITEM_144[]			=		{"Reserved         "};//RHS190123
 char pStrITEM_145[]			=		{"VARIANT UP MM   "};           //RHS200108
 char pStrITEM_146[]			=		{"FK DELAY CNT 3   "};      //RHS200311
-char pStrITEM_147[]			=		{"UP INC SEN FLT  "};//RHS190828
+char pStrITEM_147[]			=		{"UP INC/GOV FLT  "};//RHS190828     // 231205   UP INC SEN FLT ->  UP INC/GOV FLT
 char pStrITEM_148[]			=		{"PROC CNT         "};
 char pStrITEM_149[]			=		{"Reserved         "};
 
@@ -488,7 +488,7 @@ char pStrITEM_300[]			=		{"FK USPD(AT-H)    "};
 char pStrITEM_301[]			=		{"FK LSPD          "};
 char pStrITEM_302[]			=		{"FK ACC           "};
 char pStrITEM_303[]			=		{"FK DEC           "};
-char pStrITEM_304[]			=		{"reserved         "};
+char pStrITEM_304[]			=		{"FK Jerk         "};           // 240621 shk 저크설정 추가
 char pStrITEM_305[]			=		{"FK USPD(AT-M,MT) "};
 char pStrITEM_306[]			=		{"reserved         "};
 char pStrITEM_307[]			=		{"reserved         "};
@@ -497,7 +497,7 @@ char pStrITEM_309[]			=		{"reserved         "};
 char pStrITEM_310[]			=		{"reserved         "};
 char pStrITEM_311[]			=		{"reserved         "};
 char pStrITEM_312[]			=		{"reserved         "};
-char pStrITEM_313[]			=		{"reserved         "};
+char pStrITEM_313[]			=		{"FK C STOP DLY     "};      // 포크센터 정지 딜레이
 char pStrITEM_314[]			=		{"FK L STOP DLY(F) "};			//FK LOUT DLY(F)
 char pStrITEM_315[]			=		{"FK L STOP DLY(M) "};		//FK LOUT DLY(M)
 char pStrITEM_316[]			=		{"FK L STOP DLY(H) "};		//FK LOUT DLY(H)
@@ -569,6 +569,7 @@ char pStrITEM_338[]			=		{"FK ST CNT(AT-H,M)"};
 char pStrITEM_339[]			=		{"FK ST CNT(AT-M,M)"};
 char pStrITEM_340[]			=		{"FK STROKE CONTROL"};
 char pStrITEM_341[]			=		{"FK STROKE MM(LF) "};
+
 char pStrITEM_342[]			=		{"FK STROKE MM(LH) "};
 char pStrITEM_343[]			=		{"FK STROKE MM(LM) "};
 char pStrITEM_344[]			=		{"FK CREEP MM      "};
@@ -1449,30 +1450,30 @@ const char pStrTestTypeItem[5][21] =     {" NO USE        ",	//0
                                          //" RIGHT RACK    ",		//3		
                                          " RANDOM CELL   "};		//4		 
 
-const char pStrStopTypeItem[3][21]       =     {" FAULT         ",
+const char pStrStopTypeItem[3][21]       =     {" FAULT(0)      ",
                                          " CYCLE FLT     ",
 										" FK CENTER FLT "};
 
-const char pStrFkTypeItem[6][21] =      {" SD SINGLE FORK",
+const char pStrFkTypeItem[6][21] =      {" SD SINGLE FORK(0)",
                                          " SD TWIN FORK  ",
                                          " DD SINGLE FORK",
                                          " DD TWIN FORK  ",
                                          " DD 3POS SINGLE",
                                          " DD 3POS TWIN F"};
 
-const char pStrSenMskItem[4][21] =      {" 1:ON,  2:ON   ",
+const char pStrSenMskItem[4][21] =      {" 1:ON,  2:ON(0)",
                                          " 1:OFF, 2:ON   ",
                                          " 1:ON,  2:OFF  ",
                                          " 1:OFF, 2:OFF  "};
 
-const char pStrStnTypeItem[6][21] =     {" NO USE        ",	//0
+const char pStrStnTypeItem[6][21] =     {" NO USE(0)     ",	//0
                                          " STORAGE       ",		//1
                                          " RETRIEVAL     ",			//2
                                          " STORAG/RETRIEV",	//3
                                          " RETRIEVAL SG  ",		//4		//트윈타입에서 싱글 스테이션을 적용하는 경우		RHS221202
                                          " STORAGE SG    "};	//5		//트윈타입에서 싱글 스테이션을 적용하는 경우 
                               
-const char pStrInterlockItem[8][21] =   {" CVOK/CVNO 1   ",
+const char pStrInterlockItem[8][21] =   {" CVOK/CVNO 1(0)",
                                          " CVOK/CVNO 2   ",
                                          " CVOK/CVNO 3   ",
                                          " CVOK/CVNO 4   ",
@@ -1484,7 +1485,7 @@ const char pStrInterlockItem[8][21] =   {" CVOK/CVNO 1   ",
 const char pStrExeItem[2][21] =         {" NONE          ",
                                          " EXECUTE       "};
 
-const char pStrSetupModeItem[3][21] =   {" NORMAL MODE   ",
+const char pStrSetupModeItem[3][21] =   {" NORMAL MODE(0)",
                                          " SET-UP MODE 1 ",
                                          " SET-UP MODE 2 "};
 
@@ -1520,15 +1521,15 @@ const char pStrExFltOptionItem[3][21] =         {" NONE          ",
                                          " UPgrad SEN FLT",
                                          " GOV SEN FLT   "};
 
-const char pStrCtrlTypeItem[2][21] =    {" DOG TYPE      ",
+const char pStrCtrlTypeItem[2][21] =    {" DOG TYPE(0)   ",
                                          " POS SEN TYPE  "};
 
 const char pStrCalibTypeItem[3][21] =   {" NONE          ",
                                          " EXECUTE       ",
                                          " COMPLETE      "};
-const char pStrFkControlItem[2][21] =   {" ENCODER       ",
+const char pStrFkControlItem[2][21] =   {" ENCODER(0)    ",
                                          " DOG STOP      "};
-const char pStrFoklrTypeItem[2][21] =   {" FOKL, FOKR    ",
+const char pStrFoklrTypeItem[2][21] =   {" FOKL, FOKR(0) ",
                                          " GWL, GWR      "};
 
 

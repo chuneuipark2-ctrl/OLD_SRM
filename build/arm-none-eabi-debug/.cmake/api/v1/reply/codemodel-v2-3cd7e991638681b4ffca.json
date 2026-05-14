@@ -1,0 +1,60 @@
+{
+	"configurations" : 
+	[
+		{
+			"directories" : 
+			[
+				{
+					"build" : ".",
+					"jsonFile" : "directory-.-Debug-d0094a50bb2071803777.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.20"
+					},
+					"projectIndex" : 0,
+					"source" : ".",
+					"targetIndexes" : 
+					[
+						0
+					]
+				}
+			],
+			"name" : "Debug",
+			"projects" : 
+			[
+				{
+					"directoryIndexes" : 
+					[
+						0
+					],
+					"name" : "HDSS_MCU_2XX_SC_MICOM",
+					"targetIndexes" : 
+					[
+						0
+					]
+				}
+			],
+			"targets" : 
+			[
+				{
+					"directoryIndex" : 0,
+					"id" : "HDSS_MCU_2XX_SC_MICOM::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-HDSS_MCU_2XX_SC_MICOM-Debug-22445d224e017343ceb2.json",
+					"name" : "HDSS_MCU_2XX_SC_MICOM",
+					"projectIndex" : 0
+				}
+			]
+		}
+	],
+	"kind" : "codemodel",
+	"paths" : 
+	{
+		"build" : "C:/Users/CE-PARK/OneDrive - \ud604\ub300\uadf8\ub8f9/\ubc14\ud0d5 \ud654\uba74/SRM_MICOM 1/build/arm-none-eabi-debug",
+		"source" : "C:/Users/CE-PARK/OneDrive - \ud604\ub300\uadf8\ub8f9/\ubc14\ud0d5 \ud654\uba74/SRM_MICOM 1"
+	},
+	"version" : 
+	{
+		"major" : 2,
+		"minor" : 7
+	}
+}

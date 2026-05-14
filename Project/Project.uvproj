@@ -7813,8 +7813,8 @@
             <NotGenerated>0</NotGenerated>
             <InvalidFlash>1</InvalidFlash>
           </TargetStatus>
-          <OutputDirectory>..\</OutputDirectory>
-          <OutputName>HDSS_MCU_2XX_SC_MICOM_MDXFK_BS20</OutputName>
+          <OutputDirectory>.\HDSS_MCU_2XX_SC_MICOM\</OutputDirectory>
+          <OutputName>HDSS_MCU_2XX_SC_MICOM_MDXFK_BS24</OutputName>
           <CreateExecutable>1</CreateExecutable>
           <CreateLib>0</CreateLib>
           <CreateHexFile>1</CreateHexFile>
@@ -7844,7 +7844,7 @@
           </BeforeMake>
           <AfterMake>
             <RunUserProg1>1</RunUserProg1>
-            <RunUserProg2>1</RunUserProg2>
+            <RunUserProg2>0</RunUserProg2>
             <UserProg1Name>$K\ARM\ARMCC\bin\fromelf.exe --bin --output=@L.bin !L</UserProg1Name>
             <UserProg2Name>srec_cat.exe HDSS-MCU-2XX_ETH_IAP.hex -Intel .\HDSS_MCU_2XX_SC_MICOM\@L.hex -Intel -o @L_M.hex -Intel</UserProg2Name>
             <UserProg1Dos16Mode>0</UserProg1Dos16Mode>
@@ -7908,7 +7908,7 @@
             <RestoreToolbox>1</RestoreToolbox>
             <RestoreTracepoints>1</RestoreTracepoints>
           </Target>
-          <RunDebugAfterBuild>0</RunDebugAfterBuild>
+          <RunDebugAfterBuild>1</RunDebugAfterBuild>
           <TargetSelection>7</TargetSelection>
           <SimDlls>
             <CpuDll></CpuDll>

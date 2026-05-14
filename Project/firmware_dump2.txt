@@ -1,0 +1,121 @@
+
+========================================================================
+
+** ELF Header Information
+
+    File Name: C:\Users\H-YUN\SRM_MICOM\Project\HDSS_MCU_2XX_SC_MICOM\test.axf
+
+    Machine class: ELFCLASS32 (32-bit)
+    Data encoding: ELFDATA2LSB (Little endian)
+    Header version: EV_CURRENT (Current version)
+    Operating System ABI: none
+    ABI Version: 0
+    File Type: ET_EXEC (Executable) (2)
+    Machine: EM_ARM (ARM)
+
+    Image Entry point: 0x08010189
+    Flags: EF_ARM_HASENTRY (0x05000002)
+
+    ARM ELF revision: 5 (ABI version 2)
+
+    Built with
+    ARM C/C++ Compiler, 5.03 [Build 24]
+    ARM Assembler, 5.03 [Build 24]
+    ARM Linker, 5.03 [Build 24] 
+
+    Header size: 52 bytes (0x34)
+    Program header entry size: 32 bytes (0x20)
+    Section header entry size: 40 bytes (0x28)
+
+    Program header entries: 1
+    Section header entries: 18
+
+    Program header offset: 1955812 (0x001dd7e4)
+    Section header offset: 1955844 (0x001dd804)
+
+    Section header string table index: 17
+
+========================================================================
+
+** Program header #0 (PT_LOAD) [PF_X + PF_W + PF_R + PF_ARM_ENTRY]
+    Size : 396192 bytes (287548 bytes in file)
+    Virtual address: 0x08010000 (Alignment 8)
+
+
+========================================================================
+
+** Section #1 'ER_IROM1' (SHT_PROGBITS) [SHF_ALLOC + SHF_EXECINSTR]
+    Size   : 276936 bytes (alignment 8)
+    Address: 0x08010000
+
+
+** Section #2 'RW_IRAM1' (SHT_PROGBITS) [SHF_ALLOC + SHF_WRITE]
+    Size   : 10540 bytes (alignment 4)
+    Address: 0x20000000
+
+
+** Section #3 'RW_IRAM1' (SHT_NOBITS) [SHF_ALLOC + SHF_WRITE]
+    Size   : 62040 bytes (alignment 8)
+    Address: 0x2000c980
+
+
+** Section #4 'RW_MKY' (SHT_PROGBITS) [SHF_ALLOC + SHF_WRITE]
+    Size   : 20 bytes (alignment 4)
+    Address: 0x6c000000
+
+
+** Section #5 'RW_SRAM_IAP' (SHT_PROGBITS) [SHF_ALLOC + SHF_WRITE]
+    Size   : 52 bytes (alignment 4)
+    Address: 0x6001e000
+
+
+** Section #6 '.debug_abbrev' (SHT_PROGBITS)
+    Size   : 1476 bytes
+
+
+** Section #7 '.debug_frame' (SHT_PROGBITS)
+    Size   : 22992 bytes
+
+
+** Section #8 '.debug_info' (SHT_PROGBITS)
+    Size   : 466508 bytes
+
+
+** Section #9 '.debug_line' (SHT_PROGBITS)
+    Size   : 228724 bytes
+
+
+** Section #10 '.debug_loc' (SHT_PROGBITS)
+    Size   : 59132 bytes
+
+
+** Section #11 '.debug_macinfo' (SHT_PROGBITS)
+    Size   : 497164 bytes
+
+
+** Section #12 '.debug_pubnames' (SHT_PROGBITS)
+    Size   : 61052 bytes
+
+
+** Section #13 '.symtab' (SHT_SYMTAB)
+    Size   : 90064 bytes (alignment 4)
+    String table #14 '.strtab'
+    Last local symbol no. 2878
+
+
+** Section #14 '.strtab' (SHT_STRTAB)
+    Size   : 66908 bytes
+
+
+** Section #15 '.note' (SHT_NOTE)
+    Size   : 36 bytes (alignment 4)
+
+
+** Section #16 '.comment' (SHT_PROGBITS)
+    Size   : 173976 bytes
+
+
+** Section #17 '.shstrtab' (SHT_STRTAB)
+    Size   : 180 bytes
+
+

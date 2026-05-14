@@ -77,7 +77,8 @@ typedef enum _MENU_03X_LIST_
 
 typedef enum _MENU_04X_LIST_
 {
-    ITEM_040,   ITEM_041,   ITEM_042,   ITEM_043,   ITEM_044,   ITEM_045,   ITEM_046,   ITEM_047,   ITEM_048,   ITEM_049
+    ITEM_040,   ITEM_041,   ITEM_042,   ITEM_043,   ITEM_044,   ITEM_045,   ITEM_046,   ITEM_047,   ITEM_048,   ITEM_049, 
+    ITEM_060
 }	MENU_04X_LIST;
 
 typedef enum _MENU_05X_LIST_
@@ -87,7 +88,7 @@ typedef enum _MENU_05X_LIST_
 
 typedef enum _MENU_06X_LIST_
 {
-    ITEM_060,   ITEM_061,   ITEM_062,   ITEM_063,   ITEM_064,   ITEM_065,   ITEM_066,   ITEM_067,   ITEM_068,   ITEM_069
+    ITEM_061,   ITEM_062,   ITEM_063,   ITEM_064,   ITEM_065,   ITEM_066,   ITEM_067,   ITEM_068,   ITEM_069
 }	MENU_06X_LIST;
 
 typedef enum _MENU_07X_LIST_
@@ -338,7 +339,7 @@ typedef enum _MENU_9XX_LIST_
 #define	MENU_01X_ITEM_MAX			    ITEM_019
 #define	MENU_02X_ITEM_MAX			    ITEM_029
 #define	MENU_03X_ITEM_MAX			    ITEM_039
-#define	MENU_04X_ITEM_MAX			    ITEM_049
+#define	MENU_04X_ITEM_MAX			    ITEM_060 // ksh   Monitor 메뉴 추가 -  ITEM_049
 #define	MENU_05X_ITEM_MAX			    ITEM_059
 #define	MENU_050_059_ITEM_MAX           (25)
 #define	MENU_06X_ITEM_MAX			    ITEM_069

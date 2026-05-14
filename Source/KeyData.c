@@ -156,7 +156,8 @@ ItemType    MENU_04X_List[MENU_04X_ITEM_MAX+1] =
 	{	-29999,	29999,	0,		1,			D_IO,	pStrITEM_046},
 	{	-29999,	29999,	0,		1,			D_IO,	pStrITEM_047},
 	{	-29999,	29999,	0,		1,			D_IO,	pStrITEM_048},
-	{	-29999,	29999,	0,		1,			D_IO,	pStrITEM_049}
+	{	-29999,	29999,	0,		1,			D_IO,	pStrITEM_049},
+    {	-29999,	29999,	0,		1,			D_IO,	pStrITEM_060}
 };
 
 ItemType    MENU_05X_List[MENU_05X_ITEM_MAX+1] =
@@ -177,7 +178,7 @@ ItemType    MENU_05X_List[MENU_05X_ITEM_MAX+1] =
 ItemType    MENU_06X_List[MENU_06X_ITEM_MAX+1] =
 {
 	//	Min		Max		Value	Point		Type	pStringAddress
-	{	-29999,	29999,	0,		1,			D_NUM,	pStrITEM_060},
+	//{	-29999,	29999,	0,		1,			D_NUM,	pStrITEM_060},
 	{	-29999,	29999,	0,		1,			D_NUM,	pStrITEM_061},
 	{	-29999,	29999,	0,		1,			D_NUM,	pStrITEM_062},
 	{	-29999,	29999,	0,		1,			D_NUM,	pStrITEM_063},
@@ -479,7 +480,7 @@ ItemType	MENU_30X_List[MENU_30X_ITEM_MAX+1] =
 	{	1,	    	60,	    	5,			0,		D_NUM,	pStrITEM_301},      // FK LSPD (AT/H)
 	{	1,	    	50,	    	5,			1,		D_NUM,	pStrITEM_302},      // FK ACC  (AT/H)
 	{	1,	    	50,	    	5,			1,		D_NUM,	pStrITEM_303},      // FK DEC  (AT/H)
-    {	1,	    	50,	    	5,			1,		D_NUM,	pStrITEM_304},      // FK JT   (AT/H)
+    {	1,	    	10000,	    	5,			1,		D_NUM,	pStrITEM_304},      // FK JT   (AT/H)
 
 	{	1,	    	120,	    40,			0,		D_NUM,	pStrITEM_305},      // FK USPD (AT/M)
 	{	1,	    	60,	    	5,			0,		D_NUM,	pStrITEM_306},      // FK LSPD (AT/M)
@@ -490,7 +491,7 @@ ItemType	MENU_30X_List[MENU_30X_ITEM_MAX+1] =
     {	1,	    	120,	    40,			0,		D_NUM,	pStrITEM_310},      // FK USPD (MA)
 	{	1,	    	60,	    	5,			0,		D_NUM,	pStrITEM_311},      // FK LSPD (MA)
 	{	1,	    	50,	    	5,			1,		D_NUM,	pStrITEM_312},      // FK ACC  (MA)
-	{	1,	    	50,	    	5,			1,		D_NUM,	pStrITEM_313},      // FK DEC  (MA)
+	{	1,	    	5000,	    50,			1,		D_NUM,	pStrITEM_313},      // FK DEC  (MA)
 //RHS210225
     {	1,	    	10000,	    5,			0,		D_NUM,	pStrITEM_314},      // FK Left OUT DLY(F)
     {	1,	    	10000,	    5,			0,		D_NUM,	pStrITEM_315},      // FK Left OUT DLY(M)
@@ -525,6 +526,7 @@ ItemType	MENU_30X_List[MENU_30X_ITEM_MAX+1] =
 	{	0,	    	29999,	    0,			0,		D_NUM,	pStrITEM_342},      // FK STROKE MM (H)
 	{	0,	    	29999,	    0,			0,		D_NUM,	pStrITEM_343},      // FK STROKE MM (M)
 	{	0,	    	29999,	    0,			0,		D_NUM,	pStrITEM_344},      // FK CREEP MM
+    
 	{	1,	    	9999999,	1,			0,		D_NUM,	pStrITEM_345},      // FK ENC PULSE/MM
 	{	0,	    	29999,	    5,			0,		D_NUM,	pStrITEM_346},      // FK RIGHT FULL to Center
 	{	0,	    	29999,	    5,			0,		D_NUM,	pStrITEM_347},      // FK RIGHT HALT to Center

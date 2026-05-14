@@ -144,8 +144,9 @@ typedef union
 			
 			// Byte гою╖
 				uint16_t    CON_INHB 	:1;     			// (Bit 0) Contr. inhibit/enable
+                uint16_t    RPD_STOP   :1;     			// (Bit 1) Enable/Rapid stop
 				uint16_t    STOP        	:1;     			// (Bit 1) Enable/Stop
-				uint16_t    RPD_STOP	:1;     			// (Bit 2) Enable/Rapid stop
+				//uint16_t    RPD_STOP	:1;     			// (Bit 2) Enable/Rapid stop
 				uint16_t    RQST_READ  :1;				// (Bit 3) Parameter Reading
 				uint16_t    RQST_WRITE:1;				// (Bit 4) Parameter Writing
 				uint16_t    reserved3  	:1;				// (Bit 5)

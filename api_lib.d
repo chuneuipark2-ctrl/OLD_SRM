@@ -1,9 +1,0 @@
-..\api_lib.o: ..\Util\lwip-1.4.1\src\api\api_lib.c
-..\api_lib.o: ..\Util\lwip-1.4.1\src\include\lwip/opt.h
-..\api_lib.o: ..\Source\httpserver\inc\lwipopts.h
-..\api_lib.o: ..\Util\lwip-1.4.1\src\include\lwip/debug.h
-..\api_lib.o: ..\Util\lwip-1.4.1\src\include\lwip/arch.h
-..\api_lib.o: ..\Util\lwip-1.4.1\port\STM32F4x7\arch/cc.h
-..\api_lib.o: ..\Util\lwip-1.4.1\port\STM32F4x7\arch/cpu.h
-..\api_lib.o: ..\Util\lwip-1.4.1\src\include\lwip/opt.h
-..\api_lib.o: D:\keil\ARM\ARMCC\bin\..\include\stdio.h

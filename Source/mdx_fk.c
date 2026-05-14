@@ -76,12 +76,15 @@ int32_t *pFK2Option = &MENU_30X_List[ITEM_330].Value;
 int32_t	*pFkPosiTolerance = &MENU_30X_List[ITEM_333].Value;
 int32_t	*pFkPosiHysteresis = &MENU_30X_List[ITEM_334].Value;
 
+
 int32_t *pFK_ENC_CTRL = &MENU_30X_List[ITEM_340].Value;
 int32_t *pFK_STROKE_MM_F = &MENU_30X_List[ITEM_341].Value;
 int32_t *pFK_STROKE_MM_H = &MENU_30X_List[ITEM_342].Value;
 int32_t *pFK_STROKE_MM_M = &MENU_30X_List[ITEM_343].Value;
 int32_t *pFK_ENC_PLUSE_MM = &MENU_30X_List[ITEM_345].Value;
 int32_t *_cntfkStop_ = &MENU_30X_List[ITEM_335].Value;
+
+int32_t *pfkCenterStop = &MENU_30X_List[ITEM_313].Value;        // 240626 shk 포크 센터 정지 딜레이 추가
 //RHS200215
 int32_t *pFK_STROKE_MM_RF = &MENU_30X_List[ITEM_346].Value;
 int32_t *pFK_STROKE_MM_RH = &MENU_30X_List[ITEM_347].Value;
@@ -148,9 +151,10 @@ uint16_t ChkFkStopMdx (uint16_t AX)	    //1:AX0, 2:AX1, 3:AX0/1         // 포�
 }
 
 
-void    Fork_eAuto_Mdx(uint16_t FKNUM, uint16_t FK1DIR, uint16_t SPEED)
+void    Fork_eAuto_Mdx(uint16_t FKNUM, uint16_t FK1DIR, uint16_t SPEED)     
 {         
   static int32_t  cntMtTn;
+  static int32_t cntStopDly;
 	  
     switch (FkAutoStep)
     {	
@@ -420,10 +424,15 @@ void    Fork_eAuto_Mdx(uint16_t FKNUM, uint16_t FK1DIR, uint16_t SPEED)
 					//if ((_INV_FORK1_MTTN_ == 0) && ChkTPR(FORK1))//(MDX61B.STATE1[FORK].bit.TPR == 1))
 					if ((_INV_FORK1_MTTN_ == 0) && ChkTPR(FORK1))//(MDX61B.STATE1[FORK].bit.TPR == 1))		//RHS220725
 					{
-						_INV_FORK1_START_ = 0;
-						_INV_FORK1_STOP_ = 0;
-						ST_MCFB = 0;
+                        if(*pfkCenterStop < cntStopDly++){      // 240626 shk 
+                            _INV_FORK1_START_ = 0;
+                            _INV_FORK1_STOP_ = 0;
+                            ST_MCFB = 0;
+                        }
 					}
+                    else{
+                        cntStopDly = 0;
+                    }
 				}
 
 				if (FKNUM & 2)	// FK2
@@ -457,7 +466,7 @@ void    Fork_eAuto_Mdx(uint16_t FKNUM, uint16_t FK1DIR, uint16_t SPEED)
 				{
 					if (FKNUM & 1)	// FK1
 					{
-						if(_INV_FORK1_MTTN_ == 0)
+						if(_INV_FORK1_MTTN_ == 0)       // 동작 멈춤
 						{
 							if(!ChkTPR(FORK1))
 								FaultRaise (81, 5);     //FLt81-5
@@ -676,7 +685,8 @@ void Fork_eManual_Mdx(uint16_t FKNUM, uint16_t DIR)
             {   //RHS201130
 //                MDX61B.CONTROL1[INVSEL].bit.START = 0;//RHS230201
 				SpdData[INVSEL].SPEED = 0;//RHS201211
-//				MDX61B.CONTROL1[INVSEL].bit.STOP = 0;//RHS230201
+                MDX61B.CONTROL1[INVSEL].bit.START = 0; // 240702 shk
+				MDX61B.CONTROL1[INVSEL].bit.STOP = 0;  // 240702 shk
                 FkManuStep = 2;	
                 FkManCmdStop = 1;
                 cntMtTn = 0;
@@ -706,8 +716,8 @@ void Fork_eManual_Mdx(uint16_t FKNUM, uint16_t DIR)
 
                     MDX61B.CONTROL2[INVSEL].part.SPEED = 0;
 					SpdData[INVSEL].SPEED = 0;//RHS201211
-//					MDX61B.CONTROL1[INVSEL].bit.START = 0;
-//					MDX61B.CONTROL1[INVSEL].bit.START = 0;
+					MDX61B.CONTROL1[INVSEL].bit.START = 0; // 240702 shk
+					MDX61B.CONTROL1[INVSEL].bit.STOP = 0; // 240702 shk
 
 //					FkManCmdStop = 0;
 //					FK_STATE = FK_IDLE;
@@ -1689,7 +1699,7 @@ void Fork_Home_Proc_Mdx (void)                              // 포크 홈 복귀
             break;
             
         case 3 :   
-            if (*pflg_FkType % 2)
+            if (*pflg_FkType % 2)           // Twin Fork Type
             {
                 if ((DriveReference(FORK1) + DriveReference(FORK2)) == 2)
                 {
@@ -1698,7 +1708,7 @@ void Fork_Home_Proc_Mdx (void)                              // 포크 홈 복귀
             }
             else
             {
-                if (DriveReference (FORK1))	// 원점 초기화
+                if (DriveReference (FORK1))	// 원점 초기화    Ref -> Auto 포크 원점 재설정
                 {
                     FkHomeStep = 4;
                 }
@@ -1730,7 +1740,7 @@ void Fork_Home_Proc_Mdx (void)                              // 포크 홈 복귀
 void Fork_Manual_Jog_Mdx(uint16_t FKNUM, uint16_t DIR)
 {
 	int32_t	INVSEL;
-    int16_t FCL, FCR, FEL, FER, FHL, FHR, FML, FMR;
+    int16_t FCL = 0, FCR = 0, FEL = 0, FER = 0, FHL = 0, FHR = 0, FML = 0, FMR = 0;         // ksh 초기화 미진행 에러 수정
 	uint16_t FK_SEN = 0;
 
 
@@ -2688,7 +2698,7 @@ void UpdateDDFkStopPos (void)
     }
     
 }  
-void ForkProc_Mdx (void)
+void ForkProc_Mdx (void)                // ksh 엔코더 타입 SEW 포크 메인로직
 {    
 	if((*pflg_FkType == 0) || (*pflg_FkType == 4) ||(*pflg_FkType == 1))	//Single or Twin Single or 3pos Single
 	{	
@@ -2776,7 +2786,7 @@ void ForkProc_Mdx (void)
 				_INV_FORK2_JOGP_ = 0;
 				_INV_FORK2_JOGN_ = 0;
 
-				flgFIN_FkHome |= 1;
+				flgFIN_FkHome |= 1;         // Quet? FIN Fork 2 는 안하는지
 				Fk1Step = 0x00;	Fk2Step = 0x00;	FkHomeStep = 0;	FK_STATE = FK_IDLE;
             }
 			break;

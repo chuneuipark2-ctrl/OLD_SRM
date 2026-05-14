@@ -225,7 +225,7 @@ void AutoProc (void)
                 if (flg_ReAutoProc) ProcStep = ChkProcStep();          // 에러발생 후 재실시
                 else
                 {
-                    if ((Proc[ProcNum].LOAD == 1) && ST_GOX12)
+                    if ((Proc[ProcNum].LOAD == 1) && ST_GOX12)      // 로드 작업시작 전 GOX감지 
 //                    if ((Proc[ProcNum].LOAD) && ST_GOX12)     //RHS190925
                     {
                         FaultRaise (62, 1);     //FLT62-1
@@ -864,7 +864,7 @@ void AutoProc (void)
                       &&(POS_CONTROL[TRAV1] - 50 <= POS_STATE[TRAV1]))
                     {
                         ProcStep = PRE_MOVE;
-                        if (TrOverrunCnt++ >= 3)
+                        if (TrOverrunCnt++ >= 3)        // 오버런 카운트
                         {
                             FaultRaise (77, 3);     //FLT77-3
                         }
@@ -913,7 +913,7 @@ void AutoProc (void)
             }
             if (!_INV_LIFT_LSUD_ && !flg_LDPos)
 			{
-				FaultRaise (74, (flg_Lstn2+20));   //FLT74-1
+				FaultRaise (74, (flg_Lstn2+20));   //FLT74-1   --- FLT75-21(하위치)  FLT74-22(상위치)
 				break;
 			}
 			if (_INV_LIFT_LSUD_ && !flg_LUPos)
@@ -928,7 +928,7 @@ void AutoProc (void)
                 break;
             }
                  
-            if (*pPosDogChk & 1)
+            if (*pPosDogChk & 1)                                    // 정위치 도그 체크 사용 시  - HHT - CONTROL - 20  : POS DOG CHECK
 			{
 				if (!_INV_LIFT_LSUD_ && !flg_LDPos2)
 				{
@@ -1786,7 +1786,7 @@ void AutoProc (void)
 				}
             }
             
-            if (*pFkOutGwlrFltCnt != 0)
+            if (*pFkOutGwlrFltCnt != 0)                     // FOKL/R  타입 일경우 0으로 설정
             {
                 int32_t FkOutDir = 0;
                 int32_t FkLR = 0;
@@ -1810,9 +1810,9 @@ void AutoProc (void)
                 if (Proc[ProcNum].STN != 0)		// STATION
                 {
                     if (STN_INFO[Proc[ProcNum].STN].ROW <= FkLR)
-                        FkOutDir = 1;
+                        FkOutDir = 1;       //  좌
                     else
-                        FkOutDir = 2;
+                        FkOutDir = 2;       //  우
                 }
                 else                            // RACK
                 {    
@@ -1869,8 +1869,8 @@ void AutoProc (void)
 			if (ST_GDHFR1)				{FaultRaise(21, 2);break;}    //FLT21-2
 			if (ST_GDHRL1)   			{FaultRaise(21, 3);break;}    //FLT21-3
 			if (ST_GDHRR1)				{FaultRaise(21, 4);break;}    //FLT21-4
-			if (ST_GDHHL1)				{FaultRaise(21, 5);break;}    //FLT21-5
-			if (ST_GDHHR1)				{FaultRaise(21, 6);break;}    //FLT21-6
+			if (ST_GDHL1)				{FaultRaise(21, 5);break;}    //FLT21-5
+			if (ST_GDHR1)				{FaultRaise(21, 6);break;}    //FLT21-6
 			
 			if (*pflg_FkType & 0x1)
 			{

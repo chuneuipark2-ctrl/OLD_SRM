@@ -74,8 +74,8 @@
 #define	ST_DSTR1		(!ST18.bit.X15)			//0		0
 
 // STIFB1-3
-#define ST_GDHHL1       (!ST18.bit.X16)
-#define ST_GDHHR1       (!ST18.bit.X17)
+#define ST_GDHL1       (!ST18.bit.X16)
+#define ST_GDHR1       (!ST18.bit.X17)
 #define	ST_GWL1e		(!ST18.bit.X18)
 #define	ST_GWR1e		(!ST18.bit.X19)			//0
 #define	ST_RTF1			(!ST18.bit.X20)

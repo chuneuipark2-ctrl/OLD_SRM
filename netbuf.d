@@ -1,9 +1,0 @@
-..\netbuf.o: ..\Util\lwip-1.4.1\src\api\netbuf.c
-..\netbuf.o: ..\Util\lwip-1.4.1\src\include\lwip/opt.h
-..\netbuf.o: ..\Source\httpserver\inc\lwipopts.h
-..\netbuf.o: ..\Util\lwip-1.4.1\src\include\lwip/debug.h
-..\netbuf.o: ..\Util\lwip-1.4.1\src\include\lwip/arch.h
-..\netbuf.o: ..\Util\lwip-1.4.1\port\STM32F4x7\arch/cc.h
-..\netbuf.o: ..\Util\lwip-1.4.1\port\STM32F4x7\arch/cpu.h
-..\netbuf.o: ..\Util\lwip-1.4.1\src\include\lwip/opt.h
-..\netbuf.o: D:\keil\ARM\ARMCC\bin\..\include\stdio.h

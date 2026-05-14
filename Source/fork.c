@@ -278,7 +278,9 @@ void Fork_Manual_Himc(uint16_t FKNUM, uint16_t DIR)
 
             if (FkManCmdStop || FkStop)
             {
-                if (FkManCmdStop)   pFKCONTROL->bit.FK_STOP = 0;
+                if (FkManCmdStop){
+                    pFKCONTROL->bit.FK_STOP = 0;
+                }
                 FkManCmdStop = 0;
                 FkStop = 0;
 				*fStep = 2;
@@ -409,6 +411,7 @@ uint16_t Fork_Home_Himc(uint16_t  FKNUM)
 	}
     return FIN;
 }
+
 
 
 void ForkProc(void)

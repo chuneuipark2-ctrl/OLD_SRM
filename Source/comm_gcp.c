@@ -1378,8 +1378,33 @@ void GcpResponse(uint32_t TYPE)
             GcpTxBuf[cntGcpTx++] = HEX2ASC(NitT);                                 // 13
             GcpTxBuf[cntGcpTx++] = HEX2ASC(NitO);                                 // 14
             
-            GcpTxBuf[cntGcpTx++] = HEX2ASC(0/*RX_LT_STE*/);		                    // 15 승강 인버터 상태
-            GcpTxBuf[cntGcpTx++] = HEX2ASC(0/*RX_TR_STE*/);		                    // 16 주행 인버터 상태
+            
+            
+           // 231221 ksh Inv Fb ErrorCode send 
+            if(TsData.ERR_SCODE == 0){                                                  // 서브코드가 0이고
+                uint16_t tmpFB = 0;
+                if(TsData.ERR_CODE == 46){
+                    tmpFB = MDX61B.STATE3[TRAV1].part.FB_ERRCODE;
+                }
+                else if(TsData.ERR_CODE == 47){
+                    tmpFB = MDX61B.STATE3[LIFT].part.FB_ERRCODE;
+                }
+                else if(TsData.ERR_CODE == 48){
+                    tmpFB = MDX61B.STATE3[FORK1].part.FB_ERRCODE;
+                }
+                
+                if(tmpFB == 0){                                                                     
+                    GcpTxBuf[cntGcpTx++] = HEX2ASC(0/*RX_LT_STE*/);		                    // 15 승강 인버터 상태
+                    GcpTxBuf[cntGcpTx++] = HEX2ASC(0/*RX_TR_STE*/);		                    // 16 주행 인버터 상태                
+                }
+                else{                                                                                                   // FB에러코드가 0이 아니면
+                    GcpTxBuf[cntGcpTx-2] = HEX2ASC((tmpFB >> 12) & 0xF);         // 13
+                    GcpTxBuf[cntGcpTx-1] = HEX2ASC((tmpFB >> 8) & 0xF);          // 14
+                    GcpTxBuf[cntGcpTx++] = HEX2ASC((tmpFB >> 4) & 0xF);          // 15
+                    GcpTxBuf[cntGcpTx++] = HEX2ASC(tmpFB & 0xF);                  // 16
+                }
+            }
+            
             
             Dec_Calculation(TsData.FK1ERR);
             GcpTxBuf[cntGcpTx++] = HEX2ASC(NitT);                                 // 17
@@ -1403,7 +1428,22 @@ void GcpResponse(uint32_t TYPE)
             GcpTxBuf[cntGcpTx++] = HEX2ASC(NitO);                                 // 27
             
             // < 크레인 상태 주행 및 승강 포크 정보 : FFFF(4BYTE) > 
+            
+            if(MDX61B.STATE1[FORK1].bit.MT_TN){                 // MDX  Inv Running check  231101 ksh
+                TsData.STAT2.bit.F1RUN = 1;
+            }
+            if(MDX61B.STATE1[FORK2].bit.MT_TN){
+                TsData.STAT2.bit.F2RUN = 1;
+            }
+            if(MDX61B.STATE1[LIFT].bit.MT_TN){
+                TsData.STAT2.bit.LtRUN = 1;
+            }
+            if(MDX61B.STATE1[TRAV1].bit.MT_TN){
+                TsData.STAT2.bit.TrRUN = 1;
+            }
+            
             GcpTxBuf[cntGcpTx++] = HEX2ASC(((TsData.STAT2.all) >> 12) & 0xF);     // 28
+            
             //RHS200815
 			if (*pflg_FkType & 0x6)
             {
@@ -2010,8 +2050,7 @@ void ModbusParseProc(void){
                 MDX61B.CONTROL1[LIFT].bit.MODE_SEL = LIFT_AUTO_MODE;			// Operation Mode Reset    High :0, Low : 0 
                 MDX61B.CONTROL1[LIFT].bit.START = 0;							// Start Bit OFF
                 flgChangeOffset[LIFT] = false;
-               // FaultRaise(93, LIFT);     // FLT93-1
-                FaultRaise(93, 31);     // FLT93-1
+                FaultRaise(93, 31);     // FLT93-31
             }
         }
 	}
@@ -2058,7 +2097,6 @@ void ModbusParseProc(void){
                 MDX61B.CONTROL1[TRAV1].bit.MODE_SEL = TRAV1_AUTO_MODE;			// Operation Mode Reset    High :0, Low : 0 
                 MDX61B.CONTROL1[TRAV1].bit.START = 0;							// Start Bit OFF
                 flgChangeOffset[TRAV1] = false;
-                //FaultRaise(93, TRAV1);     // FLT93-2
                 FaultRaise(93, 32);     // FLT93-32
             }
         }
@@ -2124,7 +2162,7 @@ void ModbusParseProc(void){
 								if(paraTypeArray[LIFT][idx].retryCnt <= 0){
 									paraTypeArray[LIFT][idx].flgParaReq = 0;
 									paraTypeArray[LIFT][idx].writeChk = false;
-									FaultRaise(93, 31);     // FLT93-1
+									FaultRaise(93, 31);     // FLT93-31
 								}
 							}
 							else{
@@ -2180,7 +2218,7 @@ void ModbusParseProc(void){
 								if(paraTypeArray[TRAV1][idx].retryCnt <= 0){
 									paraTypeArray[TRAV1][idx].flgParaReq = 0;
 									paraTypeArray[TRAV1][idx].writeChk = false;
-									FaultRaise(93, 32);     // FLT93-2
+									FaultRaise(93, 32);     // FLT93-32
 								}
 							}
 							else{
@@ -2236,7 +2274,7 @@ void ModbusParseProc(void){
 								if(paraTypeArray[FORK1][idx].retryCnt <= 0){
 									paraTypeArray[FORK1][idx].flgParaReq = 0;
 									paraTypeArray[FORK1][idx].writeChk = false;
-									FaultRaise(93, 33);     // FLT93-3
+									FaultRaise(93, 33);     // FLT93-33
 								}
 							}
 							else{
@@ -2676,16 +2714,16 @@ uint16_t ModbusSendProc(uint8_t type, uint8_t paraNum)
 			
 			
 		//---------------------Write FORK1 Parameter 12Word(24Byte)---------------					
-			GcpTxBuf2[txcnt++] = MDX61B.CONTROL1[FORK1].part.CONTROL >> 8;		//65
+			GcpTxBuf2[txcnt++] = MDX61B.CONTROL1[FORK1].part.CONTROL >> 8;		//81
 			paraIdx = txcnt;
 			txcnt++;
 			
-			GcpTxBuf2[txcnt++] = MDX61B.CONTROL1[FORK1].part.POSITION >> 24;	//67
+			GcpTxBuf2[txcnt++] = MDX61B.CONTROL1[FORK1].part.POSITION >> 24;	//83
 			GcpTxBuf2[txcnt++] = MDX61B.CONTROL1[FORK1].part.POSITION >> 16;
-			GcpTxBuf2[txcnt++] = MDX61B.CONTROL1[FORK1].part.POSITION >> 8;		//69
+			GcpTxBuf2[txcnt++] = MDX61B.CONTROL1[FORK1].part.POSITION >> 8;		//85
 			GcpTxBuf2[txcnt++] = MDX61B.CONTROL1[FORK1].part.POSITION;
 			
-			GcpTxBuf2[txcnt++] = MDX61B.CONTROL2[FORK1].part.SPEED >> 8;		//71
+			GcpTxBuf2[txcnt++] = MDX61B.CONTROL2[FORK1].part.SPEED >> 8;		//87
 			GcpTxBuf2[txcnt++] = MDX61B.CONTROL2[FORK1].part.SPEED;
 			
 			GcpTxBuf2[txcnt++] = MDX61B.CONTROL2[FORK1].part.ACC_MSEC >> 8;		//73

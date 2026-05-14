@@ -560,7 +560,7 @@ void CalibOperation_Mdx (void)
     
     if ((*pCalibCmd[LIFT] == 1) || TsData.TunningCmd.bit.LTTUNNING || (LtCalibStep >= 90))
     {
-        if (*pCtrlType[LIFT] == 0)
+        if (*pCtrlType[LIFT] == 0)      // 도그타입
         {
             switch (LtCalibStep)
             {
@@ -736,7 +736,7 @@ void CalibOperation_Mdx (void)
                     break;
             }
         }
-        else
+        else                           //  POSITION 센서타입
         {
             TsData.STAT3.bit.T_INIOK = 1;
             *pCalibCmd[TRAV1] = 2;
@@ -744,8 +744,6 @@ void CalibOperation_Mdx (void)
             TsData.TunningCmd.bit.TRTUNNING = 0;
             SC_STATE = INIT;	*pflgAbnormalInit = 0;
         }
-            
-        
     }
     
     if (TsData.TsFuncKey.bit.RESET || RHS2.bit.RESET || RDC.bit.RESET)
@@ -1001,7 +999,7 @@ void LtMdxDogProc (void)
                 {
                     if (POS_STATE[LIFT] >= (EndMm + *pCreepMm[LIFT]))
                     {
-                        FaultRaise (74, 10);    // FLT7`4-10
+                        FaultRaise (74, 10);    // FLT74-10
                     }
                 }
                 else // 하강방향
